@@ -1,0 +1,190 @@
+# OLED Sleep, UIAutomator, Evdev & Focus Guardrails
+
+## 1. OLED Display Sleep Management (Burn-in Prevention)
+
+The Retroid Pocket 5 features a 5.5-inch 1080p AMOLED display. To prevent burn-in, the screen must always be powered down when work finishes or when waiting on user input.
+
+### Check Screen State:
+```powershell
+.\platform-tools\adb.exe -s <SERIAL> shell "dumpsys power | grep -E 'mHoldingDisplay|mWakefulness'"
+```
+* **Asleep / Safe**: `mWakefulness=Dozing` or `mWakefulness=Asleep`, and `mHoldingDisplaySuspendBlocker=false`.
+* **Awake**: `mHoldingDisplaySuspendBlocker=true`.
+
+### Power Down the Screen:
+```powershell
+.\platform-tools\adb.exe -s <SERIAL> shell "input keyevent 26"
+```
+Always verify with `dumpsys power` that `mHoldingDisplaySuspendBlocker=false`.
+
+---
+
+## 2. Deterministic Android UI Automation (`scripts/android_ui.py`)
+
+Do not guess pixel coordinates. Use `scripts/android_ui.py` to parse UIAutomator XML hierarchies and calculate exact bounding-box centroids:
+
+```powershell
+# 1. Dump visible hierarchy with text, IDs, and bounding boxes
+python scripts/android_ui.py --dump
+
+# 2. Click elements by exact text or substring
+python scripts/android_ui.py --click-text "Play Steam"
+python scripts/android_ui.py --click-contains "Compatibility"
+
+# 3. Deterministically pick files in Android DocumentsUI / SAF pickers
+python scripts/android_ui.py --select-file "oot.otr"
+
+# 4. Tap specific centroid and immediately re-dump hierarchy
+python scripts/android_ui.py --tap-and-dump 500 500
+```
+
+---
+
+## 3. Container & Gamescope Input: Kernel Evdev Injection
+
+Inside containerized environments (DroidDeck, Steam Big Picture, Wine/Proton, Gamescope, Xwayland), standard Android `input tap` commands often fail to reach game surfaces. Use direct Linux kernel input injection via the RP5's controller event node:
+
+* **Input Node**: `/dev/input/event8` (`Xbox Wireless Controller`)
+* **Button A (South / Confirm)**:
+  ```bash
+  sendevent /dev/input/event8 1 304 1; sendevent /dev/input/event8 0 0 0; sleep 0.15; sendevent /dev/input/event8 1 304 0; sendevent /dev/input/event8 0 0 0
+  ```
+* **Button B (East / Back)**:
+  ```bash
+  sendevent /dev/input/event8 1 305 1; sendevent /dev/input/event8 0 0 0; sleep 0.15; sendevent /dev/input/event8 1 305 0; sendevent /dev/input/event8 0 0 0
+  ```
+* **D-Pad Left**:
+  ```bash
+  sendevent /dev/input/event8 3 16 -1; sendevent /dev/input/event8 0 0 0; sleep 0.1; sendevent /dev/input/event8 3 16 0; sendevent /dev/input/event8 0 0 0
+  ```
+* **D-Pad Right**:
+  ```bash
+  sendevent /dev/input/event8 3 16 1; sendevent /dev/input/event8 0 0 0; sleep 0.1; sendevent /dev/input/event8 3 16 0; sendevent /dev/input/event8 0 0 0
+  ```
+* **D-Pad Down**:
+  ```bash
+  sendevent /dev/input/event8 3 17 1; sendevent /dev/input/event8 0 0 0; sleep 0.1; sendevent /dev/input/event8 3 17 0; sendevent /dev/input/event8 0 0 0
+  ```
+* **D-Pad Up**:
+  ```bash
+  sendevent /dev/input/event8 3 17 -1; sendevent /dev/input/event8 0 0 0; sleep 0.1; sendevent /dev/input/event8 3 17 0; sendevent /dev/input/event8 0 0 0
+  ```
+* **Left Stick Cursor Navigation (`ABS_Y`)**: For ports whose menus use a stick-driven cursor (e.g., GoldenEye 007) where `ABS_HAT0Y` (`3 17`) and `BTN_DPAD_DOWN` (`1 545`) are ignored:
+  ```bash
+  sendevent /dev/input/event8 3 1 25000; sendevent /dev/input/event8 0 0 0; sleep 0.25; sendevent /dev/input/event8 3 1 0; sendevent /dev/input/event8 0 0 0
+  ```
+* **Start Button Pitfall**: Raw `sendevent /dev/input/event8 1 315` can trigger Android's Recents switcher; prefer `input keyevent 108` (`KEYCODE_BUTTON_START`) when targeting native Android game activities.
+
+---
+
+## 4. Frontend Launch & Dynamic Linker Diagnostics
+
+When a title launched from ES-DE results in an immediate black screen or drops back to the frontend:
+
+1. **Query Linker & App Activity Logs Immediately**:
+   ```powershell
+   adb -s <serial> shell "logcat -d | grep -iE 'RetroActivity|linker|dlopen|fatal|signal 11' | tail -n 40"
+   ```
+
+2. **Diagnose Missing vs. Inaccessible Core**:
+   * `dlopen failed: library ".../cores/<core>.so" not found`: The core has not been downloaded inside RetroArch's internal storage (`/data/user/0/com.retroarch.aarch64/cores/`). Direct the user to **Online Updater ➔ Core Downloader** inside RetroArch.
+   * `dlopen failed: library ... is not accessible for the namespace: [name="classloader-namespace"]`: ES-DE or an intent passed a path pointing to external storage (`/sdcard/` or `/storage/<SD_ID>/`). The core path in `es_systems.xml` must point to `/data/user/0/com.retroarch.aarch64/cores/<core>.so` and the binary must be installed via RetroArch's internal downloader.
+
+---
+
+## 5. Flutter Accessibility Limitations & Android DocumentsUI SAF Selection
+
+### A. The Flutter SurfaceView `null root node` Phenomenon
+Flutter-based Android applications (such as Obtainium `dev.imranr.obtainium`) render their entire UI via Skia/Impeller onto a single hardware `SurfaceView`.
+- **UIAutomator Limitation**: Running `uiautomator dump` or `python scripts/android_ui.py --dump` frequently returns:
+  ```text
+  ERROR: null root node returned by UiTestAutomationBridge
+  ```
+  This occurs because Flutter does not populate native Android `AccessibilityNodeInfo` trees unless an assistive service (like TalkBack) is active or specific semantic flags are enabled.
+- **Deterministic Workaround**:
+  1. Do not loop or block waiting for an XML hierarchy dump in Flutter apps.
+  2. Use calibrated physical coordinate taps (`input tap X Y`) or hardware navigation keys:
+     - Settings gear: `input tap 1010 140`
+     - Floating Action Button / Add: `input tap 980 980`
+     - Menu items: use `input keyevent 20` (DPAD_DOWN) and `input keyevent 66` (ENTER).
+
+### B. DocumentsUI (SAF) MediaStore Indexing Gate
+When automating import/export operations that launch the Android Storage Access Framework picker (`com.google.android.documentsui`):
+1. **Pushing Files via ADB**: Files pushed directly to `/sdcard/Download/` or `/storage/<SD_ID>/Downloads/` are invisible to DocumentsUI search queries and "Recent" views until indexed by the Android MediaStore.
+2. **Deterministic MediaScanner Broadcast**: Immediately after pushing files intended for SAF file pickers, invoke:
+   ```powershell
+   adb -s <serial> shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file:///sdcard/Download/<file>"
+   ```
+3. **DocumentsUI Keyboard/DPAD Navigation**:
+   - Focus the file list or search bar using `input keyevent 20` (DPAD_DOWN).
+   - Confirm selection using `input keyevent 66` (ENTER) or tap the prominent "USE THIS FOLDER" / "SELECT" button.
+   - If importing into Obtainium, pre-synchronizing existing export files located in canonical paths (e.g. `/storage/<SD_ID>/Downloads/obtainium-export.json`) ensures deterministic 1-click restoration.
+
+---
+
+## 7. Deterministic App Launch & Focus Preflight Invariant
+
+When authoring or executing ADB UI automation scripts:
+
+1. **Resolve Full Component Name**:
+   Never assume shorthand dot notation (`am start -n <pkg>/.<Activity>`) succeeds when `applicationId` differs from the compiled Java class (e.g. preview, dev, or custom flavor builds). Query the exact registered activity name via:
+   ```bash
+   adb shell "dumpsys package <package_name> | grep -E 'ActivityResolverTable|filter' -A 2"
+   ```
+
+2. **Mandatory Focus Preflight Assertion**:
+   Always assert foreground focus before sending controller inputs or taking verification screenshots to eliminate false-positive test passes on stale background apps:
+   ```python
+   def launch_and_verify_focus(package, component, timeout=5):
+       run_adb(["shell", f"am start -n {component}"])
+       start = time.time()
+       while time.time() - start < timeout:
+           focus = run_adb(["shell", "dumpsys window | grep mCurrentFocus"]).stdout
+           if package in focus:
+               return True
+           time.sleep(0.5)
+       raise RuntimeError(f"FATAL: Target app {package} failed to take foreground focus! Current: {focus.strip()}")
+   ```
+
+---
+
+## 8. Display Orientation Lock & Accidental Quick-Tile Stripping
+
+The Retroid Pocket 5 uses a native 1080x1920 (portrait) AMOLED panel mounted in landscape orientation (`persist.panel.orientation: 90`). When system auto-rotate is active, any slight physical tilt flips the device into portrait.
+
+### Root Cause of Accidental Rotation
+In stock Retroid OS, the `rotation` quick settings tile sits at index 9 in `sysui_qs_tiles`. Whenever users swipe down the notification shade to adjust brightness, volume, or Wi-Fi, accidental contact frequently toggles auto-rotate back on.
+
+### Deterministic Mitigation & Fix
+1. **Strip the Volatile Quick Tile**:
+   Remove `rotation` from the active Quick Settings layout so it cannot be triggered from the pull-down shade:
+   ```bash
+   adb shell "settings put secure sysui_qs_tiles '$(settings get secure sysui_qs_tiles | sed \"s/,rotation//\")'"
+   ```
+2. **Enforce Landscape Orientation**:
+   ```bash
+   adb shell "settings put system accelerometer_rotation 0"
+   adb shell "settings put system user_rotation 1"
+   ```
+   *(Note: On the RP5 display panel, `user_rotation 1` is 90° Landscape; `user_rotation 0` is Portrait).*
+
+---
+
+## 9. Android Back Key (`KEYCODE_BACK`) vs. Native Game Surface Lifecycle Guardrail
+
+When automating native Android games, ports (Vulkan/SDL2), or emulators:
+- **Never blindly issue `adb shell input keyevent 4` (KEYCODE_BACK)** to dismiss transient OS dialogs (such as "Use USB for").
+- If the target game activity already has focus (`mCurrentFocus`), `KEYCODE_BACK` triggers `Activity.onBackPressed()`. This signals the Activity to tear down its surface, resulting in:
+  ```text
+  BufferQueueProducer: dequeueBuffer: BufferQueue has been abandoned
+  vulkan: dequeueBuffer failed: No such device (-19)
+  ```
+- **Safe Dialog Dismissal Workflow**:
+  1. Inspect focus: `adb shell "dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'"`
+  2. Use `python scripts/android_ui.py --click-text "CANCEL"` or tap outside the dialog bounding box.
+  3. Never send keyevent 4 when the game activity is `mCurrentFocus`.
+
+
+
+
+
