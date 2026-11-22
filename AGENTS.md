@@ -31,6 +31,8 @@ MicroSD            /storage/<SD_ID>/
 3. **Read-Only Audit & Ephemeral Cleanup**: Operate strictly read-only on production/homelab/cloud systems unless explicitly authorized. Never autonomously clean external drives (`D:`, `E:`, MicroSD) or active downloads. Terminate temp processes and delete temporary profiles/scratchpads before finishing.
 4. **GitHub Issue & Privacy Governance**: NEVER autonomously create issues on third-party upstream repos (`gh issue create` is allowed only on `dmillerzx/*`). Stage external markdown via `.\scripts\stage_clipboard.ps1` (flush-left). Never leak real names, work paths, or private hostnames. On Windows CLI (`gh release`), use ASCII hyphens (` - `) or `--notes-file` to avoid `â€”` mojibake.
 5. **High-Confidence Execution & Review**: When backed by deterministic tests/logs, proceed autonomously and present styled HTML reviews (`docs/review/<topic>.html`) with `file:///` links.
+6. **Rule & Skill Budget Invariant**: Never duplicate rules across `AGENTS.md`, `GEMINI.md`, and `CLAUDE.md`. Keep `AGENTS.md` concise (< 8 KB); place domain-specific laws, tables, and multi-step runbooks in `.agents/skills/<name>/references/` for progressive disclosure.
+7. **Windows PowerShell 5.1 Chaining**: `run_command` runs in Windows PowerShell 5.1 where `&&` is invalid; use `; if ($?) { ... }` for conditional command chaining.
 
 ## 4. On-Demand Skills (Load When Relevant)
 
