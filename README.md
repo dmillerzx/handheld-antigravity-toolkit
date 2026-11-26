@@ -1,5 +1,10 @@
 # Retroid Pocket 5 Provisioning & Backup Toolkit
 
+[![Android 13](https://img.shields.io/badge/Android-13_(Retroid_OS)-3DDC84?logo=android&logoColor=white)](https://github.com/dmillerzx/handheld-antigravity-toolkit)
+[![SoC](https://img.shields.io/badge/Snapdragon_865-Adreno_650-E02F44)](https://github.com/dmillerzx/handheld-antigravity-toolkit)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Issues](https://img.shields.io/github/issues/dmillerzx/handheld-antigravity-toolkit)](https://github.com/dmillerzx/handheld-antigravity-toolkit/issues)
+
 Automated ADB configuration, configuration snapshotting, save synchronization, native source port deployment, and verification toolkit tailored for the **Retroid Pocket 5 (RP5)** running Android 13 (Qualcomm Snapdragon 865 / Adreno 650).
 
 ---
@@ -25,13 +30,13 @@ Get a factory-fresh or reset Retroid Pocket 5 fully configured in minutes:
 2. **Connect Handheld to your Host PC**:
    - Plug the RP5 into your PC using USB-C. Authorize the USB debugging prompt on the device screen.
    - Verify connection in PowerShell:
-     `powershell
+     ```powershell
      .\platform-tools\adb.exe devices
-     `
+     ```
 3. **Run Zero-Touch Provisioning**:
-   `powershell
+   ```powershell
    .\scripts\provision_all.ps1
-   `
+   ```
    *This automatically unlocks Android 13 phantom process restrictions, scaffolds the canonical MicroSD directories, tunes Retroid OS system flags (smart fan, Xbox controller mode, analog triggers), injects tuned 3D emulator profiles, configures low-latency 2D audio engines, and stages Obtainium app manifests.*
 
 ---
@@ -153,16 +158,16 @@ MicroSD Storage    /storage/<SD_ID>/
   - **Hardware Analog Triggers**: Binds hardware triggers to true analog axes (L=`Axis 22+`, R=`Axis 23+`).
   - **Mario Kart Wii**: Configured with `WiimoteProfile1 = Classic_Controller` and `WiimoteSource0 = 1` in `RMC*.ini` without conflicting `PadType0` dropdown indices.
 
-- **OutRun 2006: Coast 2 Coast (PPSSPP & ARM SX2)**:
-  - **PPSSPP (PSP)**: 4x 1080p, locked 60 FPS, full analog trigger acceleration.
-  - **ARM SX2 (PS2)**: 2.0x 1080p Vulkan, locked 60 FPS, uncompressed arcade audio and high-polygon car models.
-  - *(Note: Windows PC execution under DroidDeck / FEX x86 Proton is blocked pending upstream 32-bit DX9 translation stability; play via PPSSPP or ARM SX2 on RP5).*
+- **OutRun 2006: Coast 2 Coast ([Native Android Recompilation](https://github.com/dmillerzx/outrun2-decomp))**:
+  - Standalone ARM64 Android native port running full 1080p 60 FPS with SDL2/OpenGL ES 3.0 rendering, Heart Attack mode, and Retry state persistence; PPSSPP (`4x` 1080p) and ARM SX2 (`2.0x` 1080p) profiles are also preconfigured.
+- **Castlevania: Symphony of the Night Ultimate v1.4 ([SymphonyRecomp-Ultimate-Android](https://github.com/dmillerzx/SymphonyRecomp-Ultimate-Android))**:
+  - Static ARM64 recompilation featuring the Ultimate v1.4 patchset, OpenGL ES 3.0 FBO presentation fixes, widescreen presentation, and VSync pacing at native 1080p 60 FPS.
 - **Apotris (Native Port)**:
   - Standalone ARM64 APK running at native 60fps with full gamepad mapping; bypasses GBA emulation.
-- **Banjo-Kazooie (Native Android Recomp)**:
+- **Banjo-Kazooie ([BanjoRecomp-Android](https://github.com/dmillerzx/BanjoRecomp-Android))**:
   - Native 60 FPS 1080p widescreen presentation (`16:9 Expand`) verified on the Retroid Pocket 5.
   - Integrated AdrenoTools GPU driver loader with Mesa Turnip support, dual-trigger crouch multi-bind (`ZL` + `L1`), and automatic US v1.0 ROM hydration from `/storage/*/ROMs/n64/`.
-- **Diddy Kong Racing (DKR-R Native Port)**:
+- **Diddy Kong Racing ([DKR-R Native Port](https://github.com/dmillerzx/DKR-R))**:
   - Locked 60 FPS interpolated rendering at native 1080p on Snapdragon 865 / Adreno 650 with dedicated Vulkan compute pipeline guards eliminating driver crashes.
 - **GoldenEye 007 (Native Android Recomp)**:
   - Native 60 FPS execution on physical RP5 hardware with full dual-analog camera controls; Rareware intro and 007 gunbarrel sequence verified in-game.

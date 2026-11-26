@@ -196,8 +196,8 @@
       "url": "https://github.com/dmillerzx/DKR-R",
       "author": "dmillerzx",
       "name": "Diddy Kong Racing Recompiled (DKR-R)",
-      "installedVersion": "1.0.15",
-      "latestVersion": "1.0.15",
+      "installedVersion": "v1.0.16-android-r1",
+      "latestVersion": "v1.0.16-android-r1",
       "preferredApkIndex": 0,
       "additionalSettings": "{\"includePrereleases\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"verifyLatestTag\":false,\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"releaseTitleAsVersion\":false,\"trackOnly\":false,\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":true,\"releaseDateAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"DKR-R-.*-Android-arm64\\\\.apk$\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"minimumUpdateAgeDays\":\"\",\"appName\":\"DKR-R\",\"appAuthor\":\"dmillerzx\",\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"allowedSigningCertHashes\":\"\",\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"about\":\"Diddy Kong Racing Recompiled (Android Handheld Port)\",\"refreshBeforeDownload\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"GHReqPrefix\":\"\"}",
       "categories": [
@@ -212,8 +212,8 @@
       "url": "https://github.com/dmillerzx/outrun2-decomp",
       "author": "dmillerzx",
       "name": "OutRun 2006: Coast 2 Coast",
-      "installedVersion": "v1.0.2-preview",
-      "latestVersion": "v1.0.2-preview",
+      "installedVersion": "v1.0.6-preview",
+      "latestVersion": "v1.0.6-preview",
       "preferredApkIndex": 0,
       "additionalSettings": "{\"includePrereleases\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"verifyLatestTag\":false,\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"releaseTitleAsVersion\":false,\"trackOnly\":false,\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":true,\"releaseDateAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"outrun2-c2c-android-.*\\\\.apk$\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"minimumUpdateAgeDays\":\"\",\"appName\":\"OutRun 2006: Coast 2 Coast\",\"appAuthor\":\"dmillerzx\",\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"allowedSigningCertHashes\":\"\",\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"about\":\"OutRun 2006 Coast 2 Coast (Android Native Port)\",\"refreshBeforeDownload\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"GHReqPrefix\":\"\"}",
       "categories": [
@@ -388,8 +388,8 @@
       "url": "https://github.com/dmillerzx/BanjoRecomp-Android",
       "author": "dmillerzx",
       "name": "Banjo-Kazooie Recompiled (Banjo Recomp)",
-      "installedVersion": "0.1.6",
-      "latestVersion": "android-v0.1.6",
+      "installedVersion": "android-v0.1.7",
+      "latestVersion": "android-v0.1.7",
       "preferredApkIndex": 0,
       "additionalSettings": "{\"includePrereleases\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"verifyLatestTag\":false,\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"releaseTitleAsVersion\":false,\"trackOnly\":false,\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":true,\"releaseDateAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"BanjoRecompiled-.*\\\\.apk$\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"minimumUpdateAgeDays\":\"\",\"appName\":\"Banjo-Kazooie Recompiled\",\"appAuthor\":\"dmillerzx\",\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"allowedSigningCertHashes\":\"\",\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"about\":\"Banjo-Kazooie Recompiled (Android Handheld Port)\",\"refreshBeforeDownload\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"GHReqPrefix\":\"\"}",
       "categories": [
@@ -397,7 +397,7 @@
       ],
       "allowIdChange": false,
       "overrideSource": "GitHub",
-      "apkUrls": "[[\"BanjoRecompiled-v0.1.6-Android-ARM64.apk\", \"https://github.com/dmillerzx/BanjoRecomp-Android/releases/download/android-v0.1.6/BanjoRecompiled-v0.1.6-Android-ARM64.apk\"]]"
+      "apkUrls": "[[\"BanjoRecompiled-v0.1.7-Android-ARM64.apk\", \"https://github.com/dmillerzx/BanjoRecomp-Android/releases/download/android-v0.1.7/BanjoRecompiled-v0.1.7-Android-ARM64.apk\"]]"
     },
     {
       "id": "com.deivid22srk.dk64recomp",
@@ -510,6 +510,30 @@
       "allowIdChange": false,
       "overrideSource": "GitHub",
       "apkUrls": "[]"
+    },
+    {
+      "id": "com.blacklabelhq.sotn",
+      "url": "https://github.com/dmillerzx/SymphonyRecomp-Ultimate-Android",
+      "author": "dmillerzx",
+      "name": "SymphonyRecomp Ultimate",
+      "installedVersion": "v0.13",
+      "latestVersion": "v0.13",
+      "apkUrls": "[]",
+      "otherAssetUrls": "[]",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\": false, \"includeDrafts\": false, \"fallbackToOlderReleases\": true, \"filterReleaseTitlesByRegEx\": \"\", \"invertReleaseTitlesFilter\": false, \"filterReleaseNotesByRegEx\": \"\", \"invertReleaseNotesFilter\": false, \"verifyLatestTag\": false, \"sortMethodChoice\": \"date\", \"useLatestAssetDateAsReleaseDate\": false, \"releaseTitleAsVersion\": false, \"versionExtractionRegEx\": \"\", \"matchGroupToUse\": \"\", \"versionDetection\": true, \"releaseDateAsVersion\": false, \"useVersionCodeAsOSVersion\": false, \"apkFilterRegEx\": \"com\\\\.blacklabelhq\\\\.sotn.*\\\\.apk$\", \"invertAPKFilter\": false, \"autoApkFilterByArch\": true, \"includeZips\": false, \"zippedApkFilterRegEx\": \"\", \"includeTarballs\": false, \"tarballedApkFilterRegEx\": \"\", \"minimumUpdateAgeDays\": \"\", \"exemptFromBackgroundUpdates\": false, \"skipUpdateNotifications\": false, \"refreshBeforeDownload\": false, \"detectionDateAsReleaseDate\": false, \"trackOnly\": false, \"appName\": \"SymphonyRecomp Ultimate\", \"appAuthor\": \"dmillerzx\", \"installerMode\": \"\", \"shizukuPretendToBeGooglePlay\": false, \"allowInsecure\": false, \"allowedSigningCertHashes\": \"\", \"about\": \"Castlevania: Symphony of the Night Ultimate v1.4 Static Recompilation (Android Port)\", \"GHReqPrefix\": \"\"}",
+      "lastUpdateCheck": 1795640968494674,
+      "pinned": false,
+      "disabled": false,
+      "categories": [
+        "Port"
+      ],
+      "releaseDate": 0,
+      "changeLog": "",
+      "releaseUrl": null,
+      "overrideSource": "GitHub",
+      "allowIdChange": false,
+      "pendingRepoRenameUrl": null
     }
   ]
 }
