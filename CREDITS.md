@@ -83,3 +83,13 @@ The **Retroid Pocket 5 (RP5) Automated Provisioning Workspace** is made possible
   * [PS2 Emulation on Android Has LEVELED UP (ARM SX2 Guide)](https://www.youtube.com/watch?v=noFBhUGmSYU)
 * **Rowdy**:
   * [The BEST Gran Turismo 4 Emulation Settings For 2024/2025! (PCSX2)](https://www.youtube.com/watch?v=KO0DIwszjlI)
+
+---
+
+## 8. Native Android Recompilations & Source Ports
+
+* **[OutRun 2006 Native Android (`dmillerzx/outrun2-decomp`)](https://github.com/dmillerzx/outrun2-decomp)** — Native ARM64 SDL2 / OpenGL ES 3.0 recompilation of *OutRun 2006: Coast 2 Coast*.
+* **[SymphonyRecomp Ultimate Android (`dmillerzx/SymphonyRecomp-Ultimate-Android`)](https://github.com/dmillerzx/SymphonyRecomp-Ultimate-Android)** — Downstream Android port built on [sergiomanzur/RecompOne](https://github.com/sergiomanzur/RecompOne) with Ultimate v1.4 patch integration.
+* **[DKR-R (`ThatGuyMcd/DKR-R` / `dmillerzx/DKR-R`)](https://github.com/dmillerzx/DKR-R)** — *Diddy Kong Racing* static recompilation using N64ModernRuntime and RT64 Vulkan.
+* **[BanjoRecomp-Android (`AurelioB/BanjoRecomp-Android` / `dmillerzx/BanjoRecomp-Android`)](https://github.com/dmillerzx/BanjoRecomp-Android)** — *Banjo-Kazooie* static recompilation with RT64 Vulkan and [bylaws/libadrenotools](https://github.com/bylaws/libadrenotools) custom driver support.
+* **[Ship of Harkinian & 2 Ship 2 Harkinian](https://github.com/HarbourMasters)** — *Ocarina of Time* and *Majora's Mask* native ports by the HarbourMasters team.
