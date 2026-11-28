@@ -65,17 +65,13 @@ Get a factory-fresh or reset Retroid Pocket 5 fully configured in minutes:
   ```
 
 ### 4. Native Android Ports & Decompilations Ecosystem
-- Manages 21 native Android C/C++ source ports, static recompilations, and standalone fan projects launched directly from ES-DE via `/storage/<SD_ID>/ROMs/ports/*.app` using `%ANDROIDAPP%=%FILEINJECT%`:
-  - **Super Mario 64 (sm64ex-alo)**: Native Snapdragon 865 60 FPS 1080p widescreen port with full 360° right-analog camera, ZL multi-bind, and clean touchless binary
-  - **CannonBall: OutRun**: Standalone 60 FPS 16:9 widescreen arcade engine rewrite eliminating PC translation overhead
-  - **Another Metroid 2 Remake (AM2R)**: Native 60 FPS 1080p AMOLED widescreen with HQ audio and physical gamepad mapping (`com.companyname.AM2RWrapper`)
-  - **Sonic Mania Plus**: Retro Engine v5 native Android port (`com.decomp.rsdkv5`) running 1080p 60 FPS with full controller support and `Data.rsdk` assets
-  - **Zelda N64**: Ship of Harkinian (OOT) + 3DS Link/Young Link HD models, 2 Ship 2 Harkinian (MM)
-  - **Retro 2D**: Zelda 3 (A Link to the Past), Apotris (Native GBA engine rewrite, 60fps), Sonic 3 A.I.R., Sonic Robo Blast 2 (SRB2)
-  - **N64 Static Recompilations**: Banjo-Kazooie Recompiled (`com.dishii.banjorecomp` - RP5 verified, Turnip loader, auto-hydration, ZL/L1 crouch), Diddy Kong Racing Recompiled (`io.github.thatguymcd.dkrr.preview` - v1.0.14-android, Adreno 650 compute guards, 60 FPS interpolated)
-  - **N64 Classics**: Mario Kart 64 (SpaghettiKart), Star Fox 64 (Starship), GoldenEye 007 (Recomp), Perfect Dark, Paper Mario 64 (PaperBoat)
-  - **Fan Overhauls**: Mega Man X: Regenesis (SNES timeline), Mega Man X8 16-Bit Demake (Touch Mod v1.6 + 100% save)
-  - **Modern Decomps**: Balatro (1080p 60fps AMOLED), Space Cadet 3D Pinball, PokeMMO (All 5 generations staged)
+- Manages 25+ native Android C/C++/.NET source ports, static recompilations, and standalone fan projects launched directly from ES-DE via `/storage/<SD_ID>/ROMs/ports/*.app` using `%ANDROIDAPP%=%FILEINJECT%`:
+  - **OutRun 2006: Coast 2 Coast (`org.outrun2.c2c` — `v1.0.10-preview`)**: Native Android `arm64-v8a` Vulkan 1080p 60 FPS port with persistent pipeline cache, Xbox C2C haptics, auto-detected `16:9`/`4:3` aspect ratio, procedural 3D Xbox ABXY badges, and interactive SAF folder setup
+  - **Castlevania: Symphony of the Night Ultimate (`com.blacklabelhq.sotn` — `v0.14.2`)**: Static recompilation of *SOTN Ultimate v1.5* with GLES 3.0 renderer, interactive SAF disc folder picker, and `libmain.so` diagnostics
+  - **N64 Static Recompilations**: Banjo-Kazooie Recompiled (`com.aure.banjorecomp` — `android-v0.1.8`, Turnip loader, auto-hydration, ZL/L1 crouch), Diddy Kong Racing Recompiled (`io.github.thatguymcd.dkrr.preview` — `v1.0.16-android-r3`, Adreno 650 compute guards, 60 FPS interpolated), Donkey Kong 64 Recompiled (`com.deivid22srk.dk64recomp`)
+  - **N64 & Zelda Classics**: Ship of Harkinian (OOT), 2 Ship 2 Harkinian (MM), Mario Kart 64 (SpaghettiKart), Star Fox 64 (Starship), GoldenEye 007 (Recomp), Perfect Dark, Paper Mario 64 (PaperBoat), Super Mario 64 (`sm64ex-alo`)
+  - **GBA / Wii / Xbox / PC Ports**: Final Fantasy Tactics Advance (`ffta-recomp`), The Minish Cap (`tmc`), Halo: CE (`halo-ce-android`), New Super Mario Bros. Wii (`NSMB-Wii-Multiplayer-Recompilation`), DriftDroid, Dusklight, AM2R, Sonic Mania Plus (`RSDKv5`), CannonBall: OutRun
+  - **Retro 2D & Fan Overhauls**: Zelda 3 (A Link to the Past), Apotris, Sonic 3 A.I.R., Sonic Robo Blast 2 (SRB2), Mega Man X: Regenesis, Mega Man X8 16-Bit Demake, Balatro, Space Cadet 3D Pinball, PokeMMO
 
 ### 5. DroidDeck Steam PC Integration & Optimization
 - Automates staging and configuration for DroidDeck (`com.droiddeck.launcher`):
@@ -90,15 +86,10 @@ Get a factory-fresh or reset Retroid Pocket 5 fully configured in minutes:
   - Automates complex Android Storage Access Framework (DocumentsUI) file pickers with search-and-select routines.
 
 ### 7. Upstream App Tracking via Obtainium (`configs/rp5_master_obtainium.json`)
-- Manages open-source emulators and utilities directly from upstream GitHub releases and buildbots:
-  - **ARM SX2** (Stable 2.8.3 arm64)
-  - **NetherSX2** (Builder APK)
-  - **Vita3K** (Continuous automatic CI builds)
-  - **Azahar 3DS** (Vanilla build filter)
-  - **Flycast** (Stable GitHub releases)
-  - **RetroArch AArch64** (Libretro buildbot stable HTML scraper)
-  - **Daijishō** (Frontend)
-  - **Obtainium** (Clean arm64 release regex)
+- Tracks **32 open-source emulators, utilities, and native Android ports** directly from upstream GitHub releases and buildbots:
+  - **Emulators**: ARM SX2, NetherSX2, Vita3K, Azahar 3DS, Flycast, hakuX (Xbox), PPSSPP (`ppsspp.org` HTML tracker), and RetroArch AArch64 (Libretro buildbot)
+  - **Frontends & Utilities**: Obtainium (`arm64-v8a`), Daijishō, and OdinTools
+  - **Native Android Ports**: OutRun 2006, SymphonyRecomp Ultimate (`\.apk$`), BanjoRecomp, DKR-R, DK64 Recomp, Ship of Harkinian, 2 Ship 2 Harkinian, Zelda 3, SpaghettiKart, Starship, Perfect Dark, Apotris, SRB2, Sonic 3 A.I.R., Space Cadet Pinball, Halo CE, NSMB Wii, DriftDroid, Minish Cap, Dusklight, and FFTA Recomp
 
 ### 8. Automated RetroArch 2D Engine Provisioning (`scripts/download_retroarch_cores.py`)
 - Downloads 11 designated 2D and arcade Libretro cores from the official Libretro buildbot.
