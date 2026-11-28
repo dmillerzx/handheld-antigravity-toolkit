@@ -11,6 +11,7 @@
 - Handheld gaming users cannot compile C++ Android NDK projects on-device.
 - Whenever upstream synchronization or a downstream platform fix completes, package standalone signed APKs (`Package-Android-Preview.ps1 -ReleaseBuild`) and publish them to GitHub Releases.
 - Standardize on exactly ONE canonical release asset per architecture (e.g., `DKR-R-<version>-Android-arm64.apk` and its `.sha256`). Never upload redundant duplicate `-preview.apk` aliases, ensuring Obtainium and end users have zero ambiguity or modal prompts.
+- Enforce a **single release publisher** per repository: never combine local `gh release create` uploads with a CI `softprops/action-gh-release` step triggered on `tags: [ 'v*' ]`. Otherwise CI appends a second generic `app-release.apk` signed with a different keystore, confusing users and breaking in-place upgrades. Either disable CI release-publishing steps when publishing locally, or let CI be the sole publisher using the canonical `<app>-<version>.apk` filename and consistent signing secrets.
 - Attach verified SHA-256 checksums and controller mapping instructions in the release notes.
 
 ### C. Android CMake Library Target Boundary
@@ -35,6 +36,15 @@
 
 ### H. Homepage Release Prominence
 - Standalone community APK releases must be promoted to the official latest release (`--latest`, `--prerelease=false`) so the download card and badge render prominently on the repository homepage sidebar rather than being collapsed under tags ("Create a new release").
+- Do not pass `--prerelease` to `gh release create` when the tag/title already carries `-preview` unless you intentionally want GitHub's sidebar **Latest** badge and Obtainium (default settings) to remain pinned to an older release. Always confirm with `gh release list` that the newest release holds `Latest`.
+
+### I. Windows `Package-Android-Preview.ps1` Invocation
+- Always set `$env:JAVA_HOME` to a valid installed JDK 17 directory before invoking `Package-Android-Preview.ps1`.
+- Always pass **absolute paths** for `-BuildDirectory`, `-SdlSource`, `-StageDirectory`, `-Gradle`, and `-OutputDirectory`; passing a relative `-SdlSource` causes Gradle (`packaging/android`) to fail resolving `org.libsdl.app`.
+
+### J. Windows PowerShell Gradle Property Passing
+- Passing unquoted `-Pkey=value` to `gradlew.bat` in Windows PowerShell splits arguments at `=`, causing Gradle to treat the value as a non-existent task.
+- Always pass Gradle project properties via environment variables (`$env:ORG_GRADLE_PROJECT_<key> = "<value>"`), and unset them (`Remove-Item Env:ORG_GRADLE_PROJECT_<key>`) before building production release APKs.
 
 ---
 
@@ -112,4 +122,33 @@ When invoking `git apply` inside Python contract or unit tests across multiple h
   ```
 
 ---
+
+## 6. Downstream Port README & Attribution Standard
+
+Every downstream Android/handheld port repository (`dmillerzx/*`) must maintain a unique, self-contained `README.md` rather than leaving an unedited upstream template:
+
+1. **Unique Fork Identity & Differentiation Table**:
+   - Reflect baked-in mods in the project name/title (e.g., `Ultimate` when a ROM hack is statically recompiled into the APK).
+   - Lead with a *"What Makes This Android Fork Different"* comparison table documenting every downstream change, including custom QOL additions, crash/overlay fixes, widescreen, 60 FPS pacing, and adaptive icon support.
+2. **Primary User Input Clarity**:
+   - When gameplay/rendering enhancements live purely in native port patches over retail data, explicitly document that **vanilla retail ROM/disc dumps** are the primary supported input.
+   - When a ROM hack's modified overlays and CD/LBA layouts are statically recompiled into the APK (e.g., **SOTN Ultimate v1.5**), explicitly document the exact required **pre-patched** ROM/disc version (unless a runtime binary patcher is bundled) so users do not supply incompatible vanilla discs.
+3. **Visuals, UTF-8 Hygiene & Quick Start**:
+   - Include `docs/assets/icon.png` and real RP5 gameplay screenshots, Android Quick Start instructions, and Snapdragon 865 / Adreno 650 hardware compatibility notes.
+   - When editing `README.md` via Windows PowerShell or `gh api`, enforce UTF-8 encoding and check for `U+FFFD` replacement characters before pushing.
+4. **Dedicated `## Credits` Section**:
+   - Always include and preserve a dedicated `## Credits` section linking the ROM hack project, upstream recompilation/runtime authors, decompilation contributors, and original game creators.
+
+---
+
+## 7. Side-by-Side Clean-Install User Onboarding QA Standard
+
+Never sign off an Android port release based solely on a pre-configured daily-driver installation where ROMs, caches, or `appops` grants already exist:
+1. Build a side-by-side test APK using a `.test` `applicationIdSuffix` (leaving daily-driver packages and `/storage/<SD_ID>/ROMs/` untouched) with a runtime isolation toggle (e.g. `<ExternalFilesDir>/.isolated_test`).
+2. Uninstall any prior `.test` package cleanly (`adb uninstall`) and drive cold launches via UI automation (`scripts/android_ui.py`) through all 4 real-user onboarding states:
+   - Ungranted `MANAGE_EXTERNAL_STORAGE` state.
+   - Empty data directory (no game files copied yet).
+   - Wrong/invalid ROM or EXE edition.
+   - Full UI/SAF **Choose Folder** selection into live gameplay boot and controller input.
+3. Verify `<ExternalFilesDir>/<app>.log` records complete diagnostics cleanly, then uninstall `.test` packages and remove isolation markers before shipping.
 

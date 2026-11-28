@@ -38,6 +38,9 @@ python scripts/android_ui.py --select-file "oot.otr"
 python scripts/android_ui.py --tap-and-dump 500 500
 ```
 
+- **Python Import Note**: `AndroidUIAutomator.find_all(...)` invokes `dump_hierarchy()` internally with keyword filters; when scanning an already-dumped XML `root`, use `[UIElement(n) for n in root.iter("node")]`.
+- **PowerShell Multi-Line Execution**: When running custom UI-automation scripts from PowerShell 5.1, write a temporary `.py` script (and run `python -u <script>.py`) rather than inline `python -c "..."` strings containing `|` or nested quotes.
+
 ---
 
 ## 3. Container & Gamescope Input: Kernel Evdev Injection
@@ -73,7 +76,7 @@ Inside containerized environments (DroidDeck, Steam Big Picture, Wine/Proton, Ga
   ```bash
   sendevent /dev/input/event8 3 1 25000; sendevent /dev/input/event8 0 0 0; sleep 0.25; sendevent /dev/input/event8 3 1 0; sendevent /dev/input/event8 0 0 0
   ```
-* **Start Button Pitfall**: Raw `sendevent /dev/input/event8 1 315` can trigger Android's Recents switcher; prefer `input keyevent 108` (`KEYCODE_BUTTON_START`) when targeting native Android game activities.
+* **Start Button Pitfall**: Raw `sendevent /dev/input/event8 1 315` can trigger Android's Recents switcher if the OS launcher/shell intercepts it; prefer `input keyevent 108` (`KEYCODE_BUTTON_START`) when targeting standard Android UIs. However, SDL2/native ports (e.g., `com.blacklabelhq.sotn`) may ignore `input keyevent 108`/`96` on their game surface — when the game activity already has focus, use direct `evdev` injection (`sendevent /dev/input/event8 1 315 1` + `0 0 0` sync) for Start and `1 304` for A/Cross.
 
 ---
 
@@ -107,6 +110,10 @@ Flutter-based Android applications (such as Obtainium `dev.imranr.obtainium`) re
      - Settings gear: `input tap 1010 140`
      - Floating Action Button / Add: `input tap 980 980`
      - Menu items: use `input keyevent 20` (DPAD_DOWN) and `input keyevent 66` (ENTER).
+- **Obtainium (`dev.imranr.obtainium`) App Registration & UI Refresh**:
+  1. Update `configs/rp5_master_obtainium.json`, force-stop `dev.imranr.obtainium`, and push `<packageId>.json` to `/sdcard/Android/data/dev.imranr.obtainium/files/app_data/`.
+  2. Wake the display (`input keyevent 224`), launch Obtainium (`monkey -p dev.imranr.obtainium -c android.intent.category.LAUNCHER 1`), and swipe down (`input swipe 500 300 500 900 300`) to trigger GitHub release resolution in the UI.
+  3. Verify `latestVersion`, `apkUrls`, and `consecutiveFailedChecks: 0` in the on-device JSON, then put the OLED display back to sleep (`mWakefulness=Dozing`).
 
 ### B. DocumentsUI (SAF) MediaStore Indexing Gate
 When automating import/export operations that launch the Android Storage Access Framework picker (`com.google.android.documentsui`):
@@ -183,6 +190,31 @@ When automating native Android games, ports (Vulkan/SDL2), or emulators:
   1. Inspect focus: `adb shell "dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'"`
   2. Use `python scripts/android_ui.py --click-text "CANCEL"` or tap outside the dialog bounding box.
   3. Never send keyevent 4 when the game activity is `mCurrentFocus`.
+
+---
+
+## 10. Motion, FMV & Transition QA via `screenrecord`
+
+Static `screencap` checks miss transient graphical issues such as FMV corruption, cross-buffer vertical stripes, fade-box clipping, and room-transition glitches.
+
+1. **Record Gameplay & Transitions**:
+   ```powershell
+   adb -s <serial> shell "screenrecord --time-limit 15 /sdcard/qa_clip.mp4"
+   adb -s <serial> pull /sdcard/qa_clip.mp4 <scratch_dir>\qa_clip.mp4
+   ```
+2. **Inspect Video Directly**: Read the pulled `.mp4` with `read_file` to verify FMVs, fades, widescreen edges, and camera transitions in motion before declaring visual QA complete.
+3. **Cleanup**: Delete `/sdcard/*.mp4` and verify `mWakefulness=Dozing` (`mHoldingDisplaySuspendBlocker=false`) before concluding.
+
+---
+
+## 11. Obtainium v1.7+ Flutter UI & Update Health Automation
+
+1. **CLI Flag & Gboard Extract Mode**:
+   - Invoke `python scripts/android_ui.py --serial <SERIAL> --dump --screencap <path>` (`--dump` is a flag, not positional).
+   - When editing Flutter text fields in landscape (`Filter links by regex`), Gboard opens in fullscreen extract mode: clear with `KEYCODE_MOVE_END` (`123`) + `KEYCODE_DEL` (`67`) loops, type via `input text` (escape `\` as `\\`), and tap `DONE` before navigating back.
+2. **Resilient APK Regex & Update Health Triage**:
+   - Prefer `\.apk$` in `apkFilterRegEx` (both on-device and in `configs/rp5_master_obtainium.json`) so renamed release APKs are not skipped by `fallbackToOlderReleases`.
+   - Obtainium v1.7.0+ **Settings -> Update health** flags repos >180 days without a release (`No update detected recently`). If stable ports show false-positive `⚠️` icons, set the two age sliders (*latest release older than* and *not updated in*) to **Disabled** while keeping failed-check, archived-source, and hidden-release alerts enabled.
 
 
 

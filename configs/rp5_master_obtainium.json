@@ -521,7 +521,7 @@
       "apkUrls": "[]",
       "otherAssetUrls": "[]",
       "preferredApkIndex": 0,
-      "additionalSettings": "{\"includePrereleases\": false, \"includeDrafts\": false, \"fallbackToOlderReleases\": true, \"filterReleaseTitlesByRegEx\": \"\", \"invertReleaseTitlesFilter\": false, \"filterReleaseNotesByRegEx\": \"\", \"invertReleaseNotesFilter\": false, \"verifyLatestTag\": false, \"sortMethodChoice\": \"date\", \"useLatestAssetDateAsReleaseDate\": false, \"releaseTitleAsVersion\": false, \"versionExtractionRegEx\": \"\", \"matchGroupToUse\": \"\", \"versionDetection\": true, \"releaseDateAsVersion\": false, \"useVersionCodeAsOSVersion\": false, \"apkFilterRegEx\": \"com\\\\.blacklabelhq\\\\.sotn.*\\\\.apk$\", \"invertAPKFilter\": false, \"autoApkFilterByArch\": true, \"includeZips\": false, \"zippedApkFilterRegEx\": \"\", \"includeTarballs\": false, \"tarballedApkFilterRegEx\": \"\", \"minimumUpdateAgeDays\": \"\", \"exemptFromBackgroundUpdates\": false, \"skipUpdateNotifications\": false, \"refreshBeforeDownload\": false, \"detectionDateAsReleaseDate\": false, \"trackOnly\": false, \"appName\": \"SymphonyRecomp Ultimate\", \"appAuthor\": \"dmillerzx\", \"installerMode\": \"\", \"shizukuPretendToBeGooglePlay\": false, \"allowInsecure\": false, \"allowedSigningCertHashes\": \"\", \"about\": \"Castlevania: Symphony of the Night Ultimate v1.4 Static Recompilation (Android Port)\", \"GHReqPrefix\": \"\"}",
+      "additionalSettings": "{\"includePrereleases\": false, \"includeDrafts\": false, \"fallbackToOlderReleases\": true, \"filterReleaseTitlesByRegEx\": \"\", \"invertReleaseTitlesFilter\": false, \"filterReleaseNotesByRegEx\": \"\", \"invertReleaseNotesFilter\": false, \"verifyLatestTag\": false, \"sortMethodChoice\": \"date\", \"useLatestAssetDateAsReleaseDate\": false, \"releaseTitleAsVersion\": false, \"versionExtractionRegEx\": \"\", \"matchGroupToUse\": \"\", \"versionDetection\": true, \"releaseDateAsVersion\": false, \"useVersionCodeAsOSVersion\": false, \"apkFilterRegEx\": \"\\\\.apk$\", \"invertAPKFilter\": false, \"autoApkFilterByArch\": true, \"includeZips\": false, \"zippedApkFilterRegEx\": \"\", \"includeTarballs\": false, \"tarballedApkFilterRegEx\": \"\", \"minimumUpdateAgeDays\": \"\", \"exemptFromBackgroundUpdates\": false, \"skipUpdateNotifications\": false, \"refreshBeforeDownload\": false, \"detectionDateAsReleaseDate\": false, \"trackOnly\": false, \"appName\": \"SymphonyRecomp Ultimate\", \"appAuthor\": \"dmillerzx\", \"installerMode\": \"\", \"shizukuPretendToBeGooglePlay\": false, \"allowInsecure\": false, \"allowedSigningCertHashes\": \"\", \"about\": \"Castlevania: Symphony of the Night Ultimate v1.4 Static Recompilation (Android Port)\", \"GHReqPrefix\": \"\"}",
       "lastUpdateCheck": 1795640968494674,
       "pinned": false,
       "disabled": false,
@@ -534,6 +534,40 @@
       "overrideSource": "GitHub",
       "allowIdChange": false,
       "pendingRepoRenameUrl": null
+    },
+    {
+      "id": "de.langerhans.odintools",
+      "url": "https://github.com/langerhans/OdinTools",
+      "author": "langerhans",
+      "name": "OdinTools",
+      "installedVersion": "1.3.1",
+      "latestVersion": "1.3.1",
+      "apkUrls": "[[\"OdinTools-1.3.1.apk\", \"https://github.com/langerhans/OdinTools/releases/download/1.3.1/OdinTools-1.3.1.apk\"]]",
+      "otherAssetUrls": "[]",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\": false, \"fallbackToOlderReleases\": true, \"filterReleaseTitlesByRegEx\": \"\", \"filterReleaseNotesByRegEx\": \"\", \"verifyLatestTag\": false, \"sortMethodChoice\": \"date\", \"useLatestAssetDateAsReleaseDate\": false, \"releaseTitleAsVersion\": false, \"trackOnly\": false, \"versionExtractionRegEx\": \"\", \"matchGroupToUse\": \"\", \"versionDetection\": true, \"releaseDateAsVersion\": false, \"useVersionCodeAsOSVersion\": false, \"apkFilterRegEx\": \"\\\\.apk$\", \"invertAPKFilter\": false, \"autoApkFilterByArch\": true, \"minimumUpdateAgeDays\": \"\", \"appName\": \"OdinTools\", \"appAuthor\": \"langerhans\", \"shizukuPretendToBeGooglePlay\": false, \"allowInsecure\": false, \"allowedSigningCertHashes\": \"\", \"exemptFromBackgroundUpdates\": false, \"skipUpdateNotifications\": false, \"about\": \"Quick settings, fan/performance, and display utilities for Odin2/RP5\", \"refreshBeforeDownload\": false, \"includeZips\": false, \"zippedApkFilterRegEx\": \"\", \"includeTarballs\": false, \"tarballedApkFilterRegEx\": \"\", \"GHReqPrefix\": \"\"}",
+      "categories": [
+        "Utility"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "org.ppsspp.ppsspp",
+      "url": "https://www.ppsspp.org/download",
+      "author": "hrydgard",
+      "name": "PPSSPP",
+      "installedVersion": "1_20_4",
+      "latestVersion": "1_20_4",
+      "apkUrls": "[[\"ppsspp.apk\", \"https://www.ppsspp.org/files/1_20_4/ppsspp.apk\"]]",
+      "otherAssetUrls": "[]",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"intermediateLink\": [], \"customLinkFilterRegex\": \"files/[0-9_]+/ppsspp\\\\.apk$\", \"filterByLinkText\": false, \"matchLinksOutsideATags\": false, \"skipSort\": false, \"reverseSort\": false, \"sortByLastLinkSegment\": false, \"versionExtractWholePage\": false, \"versionExtractionRegEx\": \"files/([0-9_]+)/\", \"matchGroupToUse\": \"$1\", \"versionDetection\": false, \"useVersionCodeAsOSVersion\": false, \"apkFilterRegEx\": \"\", \"invertAPKFilter\": false, \"autoApkFilterByArch\": true, \"appName\": \"PPSSPP\", \"appAuthor\": \"Henrik Rydgard\", \"shizukuPretendToBeGooglePlay\": false, \"allowInsecure\": false, \"exemptFromBackgroundUpdates\": false, \"skipUpdateNotifications\": false, \"about\": \"PSP Emulator\", \"refreshBeforeDownload\": false}",
+      "categories": [
+        "Emulator"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "HTML"
     }
   ]
 }
