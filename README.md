@@ -66,8 +66,8 @@ Get a factory-fresh or reset Retroid Pocket 5 fully configured in minutes:
 
 ### 4. Native Android Ports & Decompilations Ecosystem
 - Manages 25+ native Android C/C++/.NET source ports, static recompilations, and standalone fan projects launched directly from ES-DE via `/storage/<SD_ID>/ROMs/ports/*.app` using `%ANDROIDAPP%=%FILEINJECT%`:
-  - **OutRun 2006: Coast 2 Coast (`org.outrun2.c2c` — `v1.0.10-preview`)**: Native Android `arm64-v8a` Vulkan 1080p 60 FPS port with persistent pipeline cache, Xbox C2C haptics, auto-detected `16:9`/`4:3` aspect ratio, procedural 3D Xbox ABXY badges, and interactive SAF folder setup
-  - **Castlevania: Symphony of the Night Ultimate (`com.blacklabelhq.sotn` — `v0.14.2`)**: Static recompilation of *SOTN Ultimate v1.5* with GLES 3.0 renderer, interactive SAF disc folder picker, and `libmain.so` diagnostics
+  - **OutRun 2006: Coast 2 Coast (`org.outrun2.c2c` — `v1.1.0-preview`)**: Native Android `arm64-v8a` Vulkan 1080p 60 FPS port with persistent pipeline cache, Xbox C2C haptics, auto-detected `16:9`/`4:3` aspect ratio, procedural 3D Xbox ABXY badges, and interactive SAF folder setup
+  - **Castlevania: Symphony of the Night Ultimate (`com.blacklabelhq.sotn` — `v0.14.7`)**: Static recompilation of *SOTN Ultimate v1.5* with GLES 3.0 renderer, 2x XP/Drop QoL toggles, interactive SAF disc folder picker, and `libmain.so` diagnostics
   - **N64 Static Recompilations**: Banjo-Kazooie Recompiled (`com.aure.banjorecomp` — `android-v0.1.8`, Turnip loader, auto-hydration, ZL/L1 crouch), Diddy Kong Racing Recompiled (`io.github.thatguymcd.dkrr.preview` — `v1.0.16-android-r3`, Adreno 650 compute guards, 60 FPS interpolated), Donkey Kong 64 Recompiled (`com.deivid22srk.dk64recomp`)
   - **N64 & Zelda Classics**: Ship of Harkinian (OOT), 2 Ship 2 Harkinian (MM), Mario Kart 64 (SpaghettiKart), Star Fox 64 (Starship), GoldenEye 007 (Recomp), Perfect Dark, Paper Mario 64 (PaperBoat), Super Mario 64 (`sm64ex-alo`)
   - **GBA / Wii / Xbox / PC Ports**: Final Fantasy Tactics Advance (`ffta-recomp`), The Minish Cap (`tmc`), Halo: CE (`halo-ce-android`), New Super Mario Bros. Wii (`NSMB-Wii-Multiplayer-Recompilation`), DriftDroid, Dusklight, AM2R, Sonic Mania Plus (`RSDKv5`), CannonBall: OutRun
@@ -150,9 +150,9 @@ MicroSD Storage    /storage/<SD_ID>/
   - **Mario Kart Wii**: Configured with `WiimoteProfile1 = Classic_Controller` and `WiimoteSource0 = 1` in `RMC*.ini` without conflicting `PadType0` dropdown indices.
 
 - **OutRun 2006: Coast 2 Coast ([Native Android Recompilation](https://github.com/dmillerzx/outrun2-decomp))**:
-  - Standalone ARM64 Android native port running full 1080p 60 FPS with SDL2/OpenGL ES 3.0 rendering, Heart Attack mode, and Retry state persistence; PPSSPP (`4x` 1080p) and ARM SX2 (`2.0x` 1080p) profiles are also preconfigured.
-- **Castlevania: Symphony of the Night Ultimate v1.4 ([SymphonyRecomp-Ultimate-Android](https://github.com/dmillerzx/SymphonyRecomp-Ultimate-Android))**:
-  - Static ARM64 recompilation featuring the Ultimate v1.4 patchset, OpenGL ES 3.0 FBO presentation fixes, widescreen presentation, and VSync pacing at native 1080p 60 FPS.
+  - Standalone ARM64 Android native port running full 1080p 60 FPS with SDL2 + Vulkan rendering, persistent pipeline caching, touch overlay controls, and Xbox C2C haptics; PPSSPP (`4x` 1080p) and ARM SX2 (`2.0x` 1080p) profiles are also preconfigured.
+- **Castlevania: Symphony of the Night Ultimate v1.5 ([SymphonyRecomp-Ultimate-Android](https://github.com/dmillerzx/SymphonyRecomp-Ultimate-Android))**:
+  - Static ARM64 recompilation featuring the Ultimate v1.5 patchset, OpenGL ES 3.0 FBO presentation fixes, true `16:9` widescreen presentation, 2x XP/Drop QoL toggles, and VSync pacing at native 1080p 60 FPS.
 - **Apotris (Native Port)**:
   - Standalone ARM64 APK running at native 60fps with full gamepad mapping; bypasses GBA emulation.
 - **Banjo-Kazooie ([BanjoRecomp-Android](https://github.com/dmillerzx/BanjoRecomp-Android))**:
