@@ -60,5 +60,7 @@ staging/
 _n64_temp/
 DKR-R/
 Banjo-Kazooie-Recomp/
+outrun2-decomp/
+src_*/
 dist/
 dkrr_logs/
