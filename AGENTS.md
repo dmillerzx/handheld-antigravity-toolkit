@@ -35,6 +35,8 @@ MicroSD            /storage/<SD_ID>/
 7. **Windows PowerShell 5.1 Chaining**: `run_command` runs in Windows PowerShell 5.1 where `&&` is invalid; use `; if ($?) { ... }` for conditional command chaining.
 8. **Package Update Parity (Play Store / Obtainium / Weekly Fallback)**: Whenever installing or updating a non-Play-Store app on the RP5, register it in `configs/rp5_master_obtainium.json` AND push its entry to Obtainium's live `/sdcard/Android/data/dev.imranr.obtainium/files/app_data/<pkg>.json` (verify `consecutiveFailedChecks == 0` and exact package ID match, e.g., `org.ppsspp.ppsspp` not `ppssppvr`). If Obtainium cannot track it, document it in the weekly fallback list. Before uninstalling any app due to a signing-certificate mismatch, back up `/sdcard/Android/data/<pkg>/files/` first and restore it after reinstalling.
 9. **Live Play-Testing & UI Automation on Port Updates**: Never ship or conclude an RP5/Android native port update based solely on a boot-to-title smoke test. Install on the connected RP5 (`adb -s <serial> install -r`) and verify active gameplay via kernel `evdev` (`/dev/input/event8`) plus Android UI dialogs/overlays via `scripts/android_ui.py`, checking runtime logs for zero faults/stalls before finishing (and powering down the OLED afterward).
+10. **Copy-Paste Plain-Text Invariant**: When giving the user text to copy and paste into a live chat, SMS, or plain-text web form, present it inside a single-line ```text``` fenced code block with no `>` blockquote prefixes, Markdown formatting, or hard line breaks (use `external-markdown-staging` for multi-line Markdown).
+11. **Human Writing (`ghost` Skill)**: Whenever drafting prose, bios, posts, or copy for the user to publish or send, run it through `.agents/skills/ghost/SKILL.md` so it reads naturally and avoids AI tells.
 
 ## 4. On-Demand Skills (Load When Relevant)
 
@@ -48,3 +50,5 @@ MicroSD            /storage/<SD_ID>/
 - **Binary Reverse Engineering (REA)**: [`.agents/skills/reverse-engineer-anything/SKILL.md`](.agents/skills/reverse-engineer-anything/SKILL.md)
 - **Google Workspace MCP**: [`.agents/skills/google-workspace-mcp/SKILL.md`](.agents/skills/google-workspace-mcp/SKILL.md)
 - **Homelab Infrastructure Auditing**: [`.agents/skills/homelab-infrastructure-audit/SKILL.md`](.agents/skills/homelab-infrastructure-audit/SKILL.md)
+- **DirectXbox-Recomp Titles, Audio, BLE Input & UWP**: [`.agents/skills/directxbox-recomp/SKILL.md`](.agents/skills/directxbox-recomp/SKILL.md)
+- **Human Writing Engine (Ghost)**: [`.agents/skills/ghost/SKILL.md`](.agents/skills/ghost/SKILL.md)
