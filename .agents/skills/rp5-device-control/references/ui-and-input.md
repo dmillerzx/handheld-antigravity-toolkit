@@ -77,6 +77,7 @@ Inside containerized environments (DroidDeck, Steam Big Picture, Wine/Proton, Ga
   sendevent /dev/input/event8 3 1 25000; sendevent /dev/input/event8 0 0 0; sleep 0.25; sendevent /dev/input/event8 3 1 0; sendevent /dev/input/event8 0 0 0
   ```
 * **Start Button Pitfall**: Raw `sendevent /dev/input/event8 1 315` can trigger Android's Recents switcher if the OS launcher/shell intercepts it; prefer `input keyevent 108` (`KEYCODE_BUTTON_START`) when targeting standard Android UIs. However, SDL2/native ports (e.g., `com.blacklabelhq.sotn`) may ignore `input keyevent 108`/`96` on their game surface — when the game activity already has focus, use direct `evdev` injection (`sendevent /dev/input/event8 1 315 1` + `0 0 0` sync) for Start and `1 304` for A/Cross.
+* **Analog Triggers (`ABS_GAS` / `ABS_BRAKE`)**: For racing ports where `RT`/`LT` control throttle/brake (e.g., `OutRun 2006`), inject `sendevent /dev/input/event8 3 9 32767` (gas) and `3 10 32767` (brake), resetting to `0` when done.
 
 ---
 
@@ -160,6 +161,7 @@ When authoring or executing ADB UI automation scripts:
    - **Force-Stop Conflicting Ports First**: Before launching the target port, `am force-stop` any other active port so a background game cannot intercept `evdev` inputs or screenshots.
    - **Verify Active Gameplay (Not Just Title/File Select)**: Advance past menus into an actual gameplay scene/overlay (confirm via runtime logs, e.g. `st0`/`no3` in `sotn.log` or `[graphics][performance]` in `runtime.log`), inject real `evdev` gameplay inputs, and capture + visually inspect a screenshot (`screencap -p`).
    - **Settings Round-Trip Without Exiting**: Open the in-game menu/settings (`Back` / `Select+Start` / `R3`), navigate into a submenu (e.g., `Quality of life` / `Display`), return (`Back` -> `Close`), and verify the game resumes cleanly with zero crashes in `logcat`.
+   - **1080p60 Frame-Time & Cache Check**: Verify frame-time/slow-stretch telemetry (`runtime.log` `p50/p95/p99`, `outrun2006.log` `[ps5-frame]` / `[vk-cache]`, or `SSX3` `VKR_PROF_MS=16` + `RECOMP_PERF_SLOW_FPS=58`) and optimize at `1080p` rather than suggesting resolution drops.
 
 ---
 

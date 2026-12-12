@@ -201,6 +201,7 @@ When implementing or porting force feedback or tactile rumble to Android handhel
    - Recompile only the affected overlay using a temporary single-overlay config with `RecompOne.Recompiler`, and add any unreachable `if (false)` cross-overlay references from other generated files (e.g., `selric2.cs`) to `patches/OverlayAliases.cs`.
    - If `sotn.log` instead logs `[Dispatcher] Skipping on-demand load of '<overlay>' at 0x... to prevent clobbering active overlay` (e.g., `no1` blocking `bo4`), the funcmap is already matched—the issue is the runtime dispatcher's active-overlay clobber guard preventing the stage transition from loading the target overlay.
    - **CD-ROM Sector LBA Registration Ordering (`LibCd.cs`)**: In `RecompOne.Runtime/sdk/LibCd.cs`, call `Dispatcher.LoadByLba(lba)` **before** `_cbReady` (`CdGetSector`) writes sectors to guest RAM and before `AdvancePos(1)` increments `CurrentLba`; otherwise `_pending` is `null` when `NotifyWrite` runs and overlays fall back to on-demand thrashing (`w0_000` / `w0_011`).
+   - **Weapon/Consumable Overlay Shifts (`w0_XXX` / `w1_XXX`)**: If `generated/w0_*.cs` begins `DestroyEntity` with `Bios.Syscall` or `UNKOWN OP` (e.g., `w0_021` food items), `config_ultimate/funcmaps/w0_XXX.json` still has vanilla offsets. Scan `BIN/WEAPON0.BIN` for `0x27bdffe8` / `0x03e00008` (`jr $ra`), update `w0_XXX.json`, and regenerate both `w0_XXX.cs` and `w1_XXX.cs`.
 
 
 ---
@@ -227,6 +228,7 @@ When implementing or porting force feedback or tactile rumble to Android handhel
    - Persist `VkPipelineCache` to `$HOME/vkr_pipe_cache.bin` across launches and prefer 32-bit `D24_UNORM_S8_UINT` over `D32_SFLOAT_S8_UINT` on Android.
 2. **Zero-Copy `AHardwareBuffer` -> SDL GLES Presentation**:
    - Export rendered Vulkan frames via `R8G8B8A8_UNORM` `AHardwareBuffer` and bind in SDL GLES using `eglGetNativeClientBufferANDROID` + `eglCreateImageKHR` + `glEGLImageTargetTexture2DOES`. Cache `EGLImageKHR` handles keyed by `(ahb, w, h)` and clear the cache on resize.
+   - Use `VKR_FRAMES=3` (triple-buffering) on `__ANDROID__` and link `android` (`target_link_libraries(vkr PUBLIC android)`); `VKR_FRAMES=2` serializes `vkWaitForFences` with SurfaceFlinger AHB presentation and causes ~45 FPS stalls at 1080p.
 3. **Shader Precision vs. Depth Exactness**:
    - On Adreno 650, `precision mediump float;` and `-DNO_SAMPLE_MASK` in fragment shaders improve throughput, but **never** approximate per-pixel `W_DEPTH` on the vertex side—large terrain triangles suffer depth-clipping/z-fighting artifacts without exact per-pixel `W_DEPTH`.
 4. **Android SDL / AAudio Buffer Tuning**:
