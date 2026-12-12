@@ -219,6 +219,13 @@ See [CREDITS.md](CREDITS.md) for full attributions and licenses.
 
 ---
 
+## Support
+
+If this toolkit saved you a few hours of setup, you can chip in via [GitHub Sponsors](https://github.com/sponsors/dmillerzx), [Ko-fi](https://ko-fi.com/dmillerzx), or [Buy Me a Coffee](https://buymeacoffee.com/dmillerzx). Totally optional—everything here stays free and open source.
+
+
+---
+
 ## 📄 License
 
 This project is licensed under the [MIT License](LICENSE) - see the [LICENSE](LICENSE) file for details.
