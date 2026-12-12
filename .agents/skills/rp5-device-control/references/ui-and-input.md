@@ -126,6 +126,9 @@ When automating import/export operations that launch the Android Storage Access 
    - Focus the file list or search bar using `input keyevent 20` (DPAD_DOWN).
    - Confirm selection using `input keyevent 66` (ENTER) or tap the prominent "USE THIS FOLDER" / "SELECT" button.
    - If importing into Obtainium, pre-synchronizing existing export files located in canonical paths (e.g. `/storage/<SD_ID>/Downloads/obtainium-export.json`) ensures deterministic 1-click restoration.
+4. **Search Input Escaping & Match Selection Pitfalls**:
+   - Android `input text` is executed via `sh` and fails on unescaped shell metacharacters like `(` and `)` (e.g. `Golden Sun (USA).gba`). Search with an alphanumeric substring (e.g. `Golden`, `ffta_usa`, `dk64.z64`) instead.
+   - `scripts/android_ui.py --select-file` can occasionally match and tap `com.android.documentsui:id/search_src_text` if the query equals the filename. If focus remains in `PickActivity`, run `--dump` and tap the target `dir_list` item bounds directly. Because DocumentsUI `Recent` search does not index MicroSD `ROMs/`, browse `Show roots` -> `<SD label>` (e.g. `RP5`) -> `ROMs/` directly when picking ROM/ISO files.
 
 ---
 
@@ -152,6 +155,11 @@ When authoring or executing ADB UI automation scripts:
            time.sleep(0.5)
        raise RuntimeError(f"FATAL: Target app {package} failed to take foreground focus! Current: {focus.strip()}")
    ```
+
+3. **Live Gameplay, Visual & Settings Round-Trip QA Gate**:
+   - **Force-Stop Conflicting Ports First**: Before launching the target port, `am force-stop` any other active port so a background game cannot intercept `evdev` inputs or screenshots.
+   - **Verify Active Gameplay (Not Just Title/File Select)**: Advance past menus into an actual gameplay scene/overlay (confirm via runtime logs, e.g. `st0`/`no3` in `sotn.log` or `[graphics][performance]` in `runtime.log`), inject real `evdev` gameplay inputs, and capture + visually inspect a screenshot (`screencap -p`).
+   - **Settings Round-Trip Without Exiting**: Open the in-game menu/settings (`Back` / `Select+Start` / `R3`), navigate into a submenu (e.g., `Quality of life` / `Display`), return (`Back` -> `Close`), and verify the game resumes cleanly with zero crashes in `logcat`.
 
 ---
 
@@ -215,6 +223,31 @@ Static `screencap` checks miss transient graphical issues such as FMV corruption
 2. **Resilient APK Regex & Update Health Triage**:
    - Prefer `\.apk$` in `apkFilterRegEx` (both on-device and in `configs/rp5_master_obtainium.json`) so renamed release APKs are not skipped by `fallbackToOlderReleases`.
    - Obtainium v1.7.0+ **Settings -> Update health** flags repos >180 days without a release (`No update detected recently`). If stable ports show false-positive `⚠️` icons, set the two age sliders (*latest release older than* and *not updated in*) to **Disabled** while keeping failed-check, archived-source, and hidden-release alerts enabled.
+
+---
+
+## 12. PowerShell Binary Screencap & Sustained Gameplay Verification
+
+1. **Never Pipe `adb exec-out` Through `>` in PowerShell 5.1**:
+   - Windows PowerShell `>` encodes stdout as UTF-16LE and corrupts binary PNGs. Always capture to device storage and pull:
+     ```powershell
+     adb -s <serial> shell "screencap -p /sdcard/cap.png"
+     adb -s <serial> pull /sdcard/cap.png scratch\cap.png
+     adb -s <serial> shell "rm /sdcard/cap.png"
+     ```
+2. **Verify Active Gameplay State (`mode=16`), Not Menus**:
+   - Never report gameplay FPS or input verification from menu or car-select logs. Confirm `mode=16` in `outrun2006.log`, run a sustained live-input drive (e.g., 60s via `python -u` script rather than inline quoted `adb shell` strings), and inspect pulled screenshots before concluding.
+
+---
+
+## 13. Storage Audits & DroidDeck Cache Reset
+
+1. **Android `toybox sort` Storage Audits**:
+   - `sort -hr` is unsupported on Android's `toybox` shell (`sort: Unknown option 'hr'`). Use `du -sk <path>/* 2>/dev/null | sort -nr` instead.
+   - Run large MicroSD (`ROMs/`) `du -sk` scans in a separate command with an extended timeout rather than chaining with internal `/sdcard/` scans.
+2. **Clearing Stale DroidDeck (`com.droiddeck.launcher`) Library Entries**:
+   - DroidDeck caches game entries and Proton/Steam data (~12 GB) in `/data/user/0/com.droiddeck.launcher/` even after game files are removed from `/storage/<SD_ID>/Games/Steam/steamapps/common/`.
+   - Back up `/sdcard/Android/data/com.droiddeck.launcher/files/` (`config.json`, `settings.json`, `driver-setup.txt`) before running `pm clear com.droiddeck.launcher`, then restore those files and remove the temporary backup.
 
 
 

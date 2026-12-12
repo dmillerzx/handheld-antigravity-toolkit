@@ -55,6 +55,8 @@ bool draw() override {
    const std::uint32_t name_str = (name && m.mapped(name, 1) && m.u8(name)) ? name : kDefaultPlayerStr;
    ```
 4. **ChrSet Table Slots vs Model Asset IDs**: Distinguish between character definition slot indices (e.g. slots `0..12`) and raw model asset resource IDs (e.g. `197..199`). Passing asset IDs to slot lookup tables causes out-of-bounds reads and infinite asset initialization hangs.
+5. **Adjacent Static Struct Extent Clamping Across All Runtime Contexts**:
+   - When host wrapper arrays pad or oversize an original PC static struct whose neighbors immediately follow in guest memory (e.g., `camera_79fe10` at `0x79fe10` with PC extent `0x3d0` bytes immediately followed by `ROB01..ROB08` works at `0x7a01e0`), clamp the preceding buffer strictly to its PC extent (`WorkBase - 0x79fe10 = 0x3d0`) and map every adjacent struct (`PcRaceRobotState::WorkBase`) consistently across **all** module runtimes (`race_robots_runtime`, `race_traffic_runtime`, `race_end_runtime`), not just the primary gameplay runtime. Otherwise, tail writes into the next struct silently corrupt the padded buffer or fault past the end (e.g., `mode 24` ending `id == 6` faulting at `0x7a0274`).
 
 ---
 
@@ -110,6 +112,7 @@ When implementing or porting force feedback or tactile rumble to Android handhel
    - When upgrading a static recompilation to a new ROM-hack version (e.g., SOTN Ultimate v1.4 -> v1.5), rebuild `funcmap/*.json` strictly at real `.text` boundaries (`jr ra` `0x03E00008`, external tail `j`, stack prologues `addiu sp,-N`, `.text` `jal`, or protected symbols), absorbing interior jump-table stubs and stripping `>= last_jr` data entries so there are `0` overlaps and `0` unresolved cross-overlay calls.
    - Audit hardcoded preset/signature detection (`RandoPatch.DetectPreset` checking Vanilla `SEL.BIN` `0x801A78B4` `"Inpu"` vs Ultimate v1.5 `0x801B0214`) and prune conflicting Vanilla `mode=REPLACE` patches in `SoTN_*.json` before regenerating `generated/*.cs`.
    - Never trust inherited vanilla symbol names (`RenderTilemap`, `CamCol`, `SetNextRoomToLoad`, `InitFade`, `AllocPrimitives`); inspect prologues, memory constants, and callees in `generated/*.cs` before attaching `PreHook`/`PostHook`.
+   - Verify global struct base addresses (`Game.StatusAddr` shifted `+0x14` from Vanilla `0x80097964u` to `0x80097978u` in SOTN Ultimate), weapon/stage overlay funcmaps (`w0_000`/`w1_000` shifted `+0x20` for Gladius `DestroyEntity` `0x8017B0F4` / `EntityWeaponAttack` `0x8017B494`), and QoL hook targets (`DoubleXp` -> `func_800FCC74`, `HighDropRate` -> `func_800FE2D0` + `0x8003C87Cu`) directly against `generated/*.cs` so cheats, stats, weapons, and QoL toggles do not silently target stale Vanilla addresses.
 
 ---
 
@@ -175,3 +178,78 @@ When implementing or porting force feedback or tactile rumble to Android handhel
    - **Top-Down DDS V-Flip Cancellation & SSAA Badges**: `image_42a0a0` flips V by default (`flags ^ 2u`) for bottom-up retail `XST` textures. When submitting top-down procedural DDS textures, pass `8u | 2u` in record flags `+0x34` so asymmetric glyphs (`A`, `Y`) and 3D dome shading render upright. Generate badges at `128x128` with 4x4 supersampling and analytical vector-SDF glyphs rather than `32x32` 1-bit pixel bitmaps.
 2. **16 KB ELF Page-Size Alignment**:
    - In Android NDK builds using NDK `< r28`, add `-Wl,-z,max-page-size=16384` to `target_link_options` in `CMakeLists.txt` for Android 15+ compatibility.
+
+---
+
+## 18. End-to-End Controller-to-UI Regression Testing (No Bypassed Input Flags)
+
+1. **Never Bypass Platform Input Mappers in UI Tests**:
+   - Do not rely solely on unit tests that toggle internal frontend flags directly (`colour_held_4536c0 = true`, `buttons.device_held = ...`, `feature_mask = ...`) as proof that controller UI features work.
+   - Pair controller/menu tests with an end-to-end regression test (such as `test_pad_ui_regression`) that injects raw hardware button snapshots (`PadSnapshot`, `PadSample`) through **every production input mapper** (`map_pad`, `DualSenseInput::update`) into the real native screen controller (`native_car_select_virtual`, `native_music_virtual`) and verifies state mutations (e.g., `device_held & 0x10`, car colour index, preview byte `car_799d18[0x12]`, one-shot hold debounce, and unlock-gated actions).
+2. **Verify Multi-Preset & Late-Stage Mode Paths Explicitly**:
+   - When debugging or regressing mode/ending hangs across multi-preset ports (e.g., `OutRun2` vs `OutRun2SP`), ensure automated scripts explicitly switch presets/variants after intro timers settle (e.g., pressing `X` on `fn5` after the reveal finishes, waiting for `busy=0` before `DOWN`) and test every goal course (Goals A-E) rather than assuming the default highlighted preset or Goal A exercises all ending IDs.
+
+---
+
+## 19. Adreno 650 Vulkan & RecompOne Overlay Recovery
+
+1. **Adreno 650 `USCALED` Fallback & TBDR Clears**:
+   - Never gate GPU vertex submission on `VK_FORMAT_R8G8B8A8_USCALED` (`VK_FORMAT_FEATURE_VERTEX_BUFFER_BIT`), which is frequently unsupported on Adreno 650 Android 12/13 drivers and forces `D3DDECLTYPE_UBYTE4` skinned meshes onto CPU vertex shading. Bind `VK_FORMAT_R8G8B8A8_UNORM` and scale `round(V[i] * 255.0)` in the vertex shader via a specialization constant bit.
+   - Prefer `VK_ATTACHMENT_LOAD_OP_CLEAR` when beginning a render pass on a fresh/switched target instead of `LOAD_OP_LOAD` + `vkCmdClearAttachments`, and use layout-specific `VkPipelineStageFlags`/`VkAccessFlags` barriers instead of `VK_PIPELINE_STAGE_ALL_COMMANDS_BIT`.
+2. **RecompOne Overlay Funcmap Mismatch (`sotn.log`)**:
+   - If `sotn.log` logs `[Dispatcher] Warning: unmapped call: 0x...` immediately after loading an overlay, verify `SoTN_Ultimate.json` points to the modded funcmap (e.g., `bo4.json`) rather than a vanilla one (`bobo4.json`).
+   - Recompile only the affected overlay using a temporary single-overlay config with `RecompOne.Recompiler`, and add any unreachable `if (false)` cross-overlay references from other generated files (e.g., `selric2.cs`) to `patches/OverlayAliases.cs`.
+   - If `sotn.log` instead logs `[Dispatcher] Skipping on-demand load of '<overlay>' at 0x... to prevent clobbering active overlay` (e.g., `no1` blocking `bo4`), the funcmap is already matched—the issue is the runtime dispatcher's active-overlay clobber guard preventing the stage transition from loading the target overlay.
+   - **CD-ROM Sector LBA Registration Ordering (`LibCd.cs`)**: In `RecompOne.Runtime/sdk/LibCd.cs`, call `Dispatcher.LoadByLba(lba)` **before** `_cbReady` (`CdGetSector`) writes sectors to guest RAM and before `AdvancePos(1)` increments `CurrentLba`; otherwise `_pending` is `null` when `NotifyWrite` runs and overlays fall back to on-demand thrashing (`w0_000` / `w0_011`).
+
+
+---
+
+## 20. Upstream Shared-Vulkan Rebase Checklist & Android Lifecycle Standards
+
+1. **Android Sleep / Background Surface Lifecycle**:
+   - Handle `SDL_APP_WILLENTERBACKGROUND` / `SDL_APP_DIDENTERBACKGROUND` and `SDL_APP_WILLENTERFOREGROUND` / `SDL_APP_DIDENTERFOREGROUND` in `SDL_PollEvent`. On background: silence haptics, drain any render-thread relay, call `vkDeviceWaitIdle`, and destroy `swapchain_`, `rendered_`, `swap_images_`, and `surface_` before Android tears down `ANativeWindow`.
+   - Guard null `output_` in `VulkanDisplay::clear()`/`draw()`/`present()`, check `acquired_live_` before transitioning `swap_images_[swap_index_]` in `Context::present()`, and on Android do **not** set `swapchain_stale_ = true` on `VK_SUBOPTIMAL_KHR` (SurfaceFlinger returns it routinely for pre-transform hints and triggers per-frame `vkDeviceWaitIdle` + swapchain rebuilds); recreate only on `VK_ERROR_OUT_OF_DATE_KHR`, and defer empty `clear()` passes so they merge into the main scene's `VK_ATTACHMENT_LOAD_OP_CLEAR` pass.
+
+2. **Adreno 650 TBDR, Relay & Handheld Defaults After Upstream Rebases**:
+   - Verify `OR2_PS5_RELAY=1` (`d3d9_relay.cpp`) is enabled in `android/CMakeLists.txt`, `worker_count = 2` is enabled in `vk_context.cpp` for `OR2_ANDROID`, and `render_pass()` uses narrow `VkSubpassDependency` stage/access masks (`COLOR_ATTACHMENT_OUTPUT_BIT | EARLY_FRAGMENT_TESTS_BIT | LATE_FRAGMENT_TESTS_BIT`) rather than `VK_PIPELINE_STAGE_ALL_COMMANDS_BIT`.
+   - Avoid editing `vk_context.hpp` unnecessarily during iteration: it is in `pc_vk_shaders.hpp`'s CMake `DEPENDS` and triggers a ~30-minute full `spirv-opt` rebuild.
+   - Set Android handheld defaults (`DefaultAnisotropy = 4`, `DefaultReflectionSize = 256`, `DefaultReflectionRate = 2/6`, `DefaultGlowQuality = Medium`, `DefaultTrafficShadowDistance = 60`, `steering_curve_bypass = false`), map `OR2_ANDROID` in `button_family_default()` (Xbox), pass `"android"` to `set_video_backend()` so `DISPLAY MODE` is hidden, and preserve `PadLeft | PadRight` D-pad steering during `driving`.
+   - In `frame_layout()`, size `!widescreen` frames to `output_aspect` when `output_aspect < 16/9` so 4:3 handhelds (Nova Pocket) are not windowboxed inside a 16:9 frame.
+   - Pace `AndroidPresenter::draw()` at `16.5 ms` (`16500000 ns`) so `VK_PRESENT_MODE_FIFO_KHR` locks at 60.0 Hz without missing vsync due to OS sleep jitter.
+
+---
+
+## 21. Adreno 650 Vulkan 1.1, Zero-Copy `AHardwareBuffer` & AAudio Standards
+
+1. **Vulkan 1.1 RenderPass Fallback & TBDR Cache**:
+   - Gate `VK_KHR_dynamic_rendering` on `apiVersion >= VK_API_VERSION_1_3`; on Vulkan 1.1 devices (Adreno 650 Android 13 driver `512.746.0`), fall back to `VkRenderPass`/`VkFramebuffer` + `VK_EXT_extended_dynamic_state` + `vkCmdPipelineBarrier`, and set `STORE_OP_DONT_CARE` on offscreen depth/stencil attachments so tile memory is not flushed to DRAM.
+   - Persist `VkPipelineCache` to `$HOME/vkr_pipe_cache.bin` across launches and prefer 32-bit `D24_UNORM_S8_UINT` over `D32_SFLOAT_S8_UINT` on Android.
+2. **Zero-Copy `AHardwareBuffer` -> SDL GLES Presentation**:
+   - Export rendered Vulkan frames via `R8G8B8A8_UNORM` `AHardwareBuffer` and bind in SDL GLES using `eglGetNativeClientBufferANDROID` + `eglCreateImageKHR` + `glEGLImageTargetTexture2DOES`. Cache `EGLImageKHR` handles keyed by `(ahb, w, h)` and clear the cache on resize.
+3. **Shader Precision vs. Depth Exactness**:
+   - On Adreno 650, `precision mediump float;` and `-DNO_SAMPLE_MASK` in fragment shaders improve throughput, but **never** approximate per-pixel `W_DEPTH` on the vertex side—large terrain triangles suffer depth-clipping/z-fighting artifacts without exact per-pixel `W_DEPTH`.
+4. **Android SDL / AAudio Buffer Tuning**:
+   - For 60 FPS handheld ports using SDL audio over AAudio, use a `1024`-sample period with `max_queued = 24` and refill silence only when `queued == 0` to eliminate gargled/underrunning audio.
+
+---
+
+## 22. SDL2 Android Quit Lifecycle & Read-Only Storage Fallback
+
+1. **Unblock `SDLActivity.onDestroy()` & Pause Audio**:
+   - Handle `SDL_QUIT` and `SDL_APP_TERMINATING` inside the main event loop **and** inside any `g_android_paused` wait loop so `mSDLThread` exits cleanly instead of deadlocking `SDLActivity.onDestroy()`'s `mSDLThread.join()` on the Android UI thread.
+   - Pause the SDL audio device (`SDL_PauseAudioDevice(..., 1)`) immediately on `SDL_APP_WILLENTERBACKGROUND` / `SDL_QUIT` and make `AudioOutput::submit()` a no-op returning `true` while paused so the audio queue never overflows (`PS5 audio queue stalled`) or plays in the background after quit.
+2. **Read-Only Game Root Fallback (`options.ini` & `SaveGame`)**:
+   - Probe writability of `retail_root` at startup; if read-only (e.g., MicroSD or SAF-only folders without All Files Access), store `options.ini` and `SaveGame` in `SDL_AndroidGetExternalStoragePath()` (`ext_dir`) while keeping `texture_packs_set_launch_folder(retail_root)` so `hd_pack` settings persist across boots without breaking `packs/` or `textures/` discovery.
+
+---
+
+## 23. Android Gesture-Nav Menu, `DecorView` Init & ARM64 `xboxrecomp` Invariants
+
+1. **Android 13+ Back / Gesture-Nav Menu Interception (`SilkActivity` / `SDLActivity`)**:
+   - `OnKeyDown(Keycode.Back)` alone misses gesture navigation (`OnBackInvokedCallback`) and events consumed by `SDLSurface`. Intercept `Keycode.Back` / `Keycode.Menu` in `DispatchKeyEvent` (`KeyEventActions.Down && RepeatCount == 0`), override `OnBackPressed()`, and set `android:enableOnBackInvokedCallback="false"` in `AndroidManifest.xml`.
+2. **`DecorView` Before `WindowInsetsController` (`DkrActivity`)**:
+   - Call `getWindow().getDecorView()` *before* `hideSystemUi()` (`getWindow().getInsetsController()`) in `Activity.onCreate()`; otherwise `PhoneWindow.getInsetsController()` throws a `NullPointerException` on Android 11+.
+3. **ARM64 `xboxrecomp` Memory Span & Unaligned Atomics**:
+   - On `__ANDROID__`, reserve the full 4 GB guest span (`1 << 32`, `g_span_whole_window = 1`) in `xbox_memory_layout.c` so `0x80010000` (`g_kernel_memory`) and `XBOX_CONTIG_BASE` do not collide with existing `---p` guard mappings.
+   - Never use 64-bit `__sync_fetch_and_or` (`ldsetal`) on `uint8_t voice_locked[]` in `apu_vp.c` on ARM64 (triggers `SIGBUS` `BUS_ADRALN`); use 1-byte `__atomic_store_n` / `__atomic_load_n` on non-MSVC targets.

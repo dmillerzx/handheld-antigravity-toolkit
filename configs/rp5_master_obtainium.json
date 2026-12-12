@@ -196,8 +196,8 @@
       "url": "https://github.com/dmillerzx/DKR-R",
       "author": "dmillerzx",
       "name": "Diddy Kong Racing Recompiled (DKR-R)",
-      "installedVersion": "v1.0.16-android-r1",
-      "latestVersion": "v1.0.16-android-r1",
+      "installedVersion": "v1.0.18-android-r1",
+      "latestVersion": "v1.0.18-android-r1",
       "preferredApkIndex": 0,
       "additionalSettings": "{\"includePrereleases\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"verifyLatestTag\":false,\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"releaseTitleAsVersion\":false,\"trackOnly\":false,\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":true,\"releaseDateAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"DKR-R-.*-Android-arm64\\\\.apk$\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"minimumUpdateAgeDays\":\"\",\"appName\":\"DKR-R\",\"appAuthor\":\"dmillerzx\",\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"allowedSigningCertHashes\":\"\",\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"about\":\"Diddy Kong Racing Recompiled (Android Handheld Port)\",\"refreshBeforeDownload\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"GHReqPrefix\":\"\"}",
       "categories": [
@@ -212,8 +212,8 @@
       "url": "https://github.com/dmillerzx/outrun2-decomp",
       "author": "dmillerzx",
       "name": "OutRun 2006: Coast 2 Coast",
-      "installedVersion": "v1.0.6-preview",
-      "latestVersion": "v1.0.6-preview",
+      "installedVersion": "v1.1.3-preview",
+      "latestVersion": "v1.1.3-preview",
       "preferredApkIndex": 0,
       "additionalSettings": "{\"includePrereleases\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"verifyLatestTag\":false,\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"releaseTitleAsVersion\":false,\"trackOnly\":false,\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":true,\"releaseDateAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"outrun2-c2c-android-.*\\\\.apk$\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"minimumUpdateAgeDays\":\"\",\"appName\":\"OutRun 2006: Coast 2 Coast\",\"appAuthor\":\"dmillerzx\",\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"allowedSigningCertHashes\":\"\",\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"about\":\"OutRun 2006 Coast 2 Coast (Android Native Port)\",\"refreshBeforeDownload\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"GHReqPrefix\":\"\"}",
       "categories": [
@@ -420,10 +420,10 @@
       "url": "https://github.com/james2doyle/ffta-recomp",
       "author": "james2doyle",
       "name": "Final Fantasy Tactics Advance Recompiled",
-      "installedVersion": "v2.1",
-      "latestVersion": "v2.1",
+      "installedVersion": "2.3",
+      "latestVersion": "2.3",
       "preferredApkIndex": 0,
-      "additionalSettings": "{\"includePrereleases\": false, \"fallbackToOlderReleases\": true, \"filterReleaseTitlesByRegEx\": \"\", \"filterReleaseNotesByRegEx\": \"\", \"verifyLatestTag\": false, \"sortMethodChoice\": \"date\", \"useLatestAssetDateAsReleaseDate\": false, \"releaseTitleAsVersion\": false, \"trackOnly\": false, \"versionExtractionRegEx\": \"\", \"matchGroupToUse\": \"\", \"versionDetection\": true, \"releaseDateAsVersion\": false, \"useVersionCodeAsOSVersion\": false, \"apkFilterRegEx\": \"FFTARecomp.*arm64.*\\\\.apk$\", \"invertAPKFilter\": false, \"autoApkFilterByArch\": true, \"minimumUpdateAgeDays\": \"\", \"appName\": \"FFTA Recompiled\", \"appAuthor\": \"james2doyle\", \"shizukuPretendToBeGooglePlay\": false, \"allowInsecure\": false, \"allowedSigningCertHashes\": \"\", \"exemptFromBackgroundUpdates\": false, \"skipUpdateNotifications\": false, \"about\": \"Final Fantasy Tactics Advance Native Recompilation\", \"refreshBeforeDownload\": false, \"includeZips\": false, \"zippedApkFilterRegEx\": \"\", \"includeTarballs\": false, \"tarballedApkFilterRegEx\": \"\", \"GHReqPrefix\": \"\"}",
+      "additionalSettings": "{\"includePrereleases\": false, \"fallbackToOlderReleases\": true, \"filterReleaseTitlesByRegEx\": \"\", \"filterReleaseNotesByRegEx\": \"\", \"verifyLatestTag\": false, \"sortMethodChoice\": \"date\", \"useLatestAssetDateAsReleaseDate\": false, \"releaseTitleAsVersion\": false, \"trackOnly\": false, \"versionExtractionRegEx\": \"([0-9]+\\\\.[0-9]+)\", \"matchGroupToUse\": \"\", \"versionDetection\": true, \"releaseDateAsVersion\": false, \"useVersionCodeAsOSVersion\": false, \"apkFilterRegEx\": \"FFTARecomp.*arm64.*\\\\.apk$\", \"invertAPKFilter\": false, \"autoApkFilterByArch\": true, \"minimumUpdateAgeDays\": \"\", \"appName\": \"FFTA Recompiled\", \"appAuthor\": \"james2doyle\", \"shizukuPretendToBeGooglePlay\": false, \"allowInsecure\": false, \"allowedSigningCertHashes\": \"\", \"exemptFromBackgroundUpdates\": false, \"skipUpdateNotifications\": false, \"about\": \"Final Fantasy Tactics Advance Native Recompilation\", \"refreshBeforeDownload\": false, \"includeZips\": false, \"zippedApkFilterRegEx\": \"\", \"includeTarballs\": false, \"tarballedApkFilterRegEx\": \"\", \"GHReqPrefix\": \"\"}",
       "categories": [
         "Port"
       ],
@@ -480,44 +480,12 @@
       "apkUrls": "[]"
     },
     {
-      "id": "com.driftdroid.android",
-      "url": "https://github.com/dorPXP/driftdroid",
-      "author": "dorPXP",
-      "name": "DriftDroid (Mario Kart Wii)",
-      "installedVersion": "v1.4.0",
-      "latestVersion": "v1.4.0",
-      "preferredApkIndex": 0,
-      "additionalSettings": "{\"includePrereleases\": false, \"fallbackToOlderReleases\": true, \"apkFilterRegEx\": \"DriftDroid.*\\\\.apk$\", \"versionDetection\": true, \"appName\": \"DriftDroid\", \"appAuthor\": \"dorPXP\", \"about\": \"Mario Kart Wii Native Android Port\"}",
-      "categories": [
-        "Port"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub",
-      "apkUrls": "[]"
-    },
-    {
-      "id": "com.wither.nsmbw",
-      "url": "https://github.com/WitherBlitz/NSMB-Wii-Multiplayer-Recompilation",
-      "author": "WitherBlitz",
-      "name": "New Super Mario Bros. Wii Recompiled",
-      "installedVersion": "v0.5.0",
-      "latestVersion": "v0.5.0",
-      "preferredApkIndex": 0,
-      "additionalSettings": "{\"includePrereleases\": false, \"fallbackToOlderReleases\": true, \"apkFilterRegEx\": \"NSMBW.*android.*arm64.*\\\\.apk$\", \"versionDetection\": true, \"appName\": \"NSMBW Recompiled\", \"appAuthor\": \"WitherBlitz\", \"about\": \"New Super Mario Bros. Wii Native Recompilation\"}",
-      "categories": [
-        "Port"
-      ],
-      "allowIdChange": false,
-      "overrideSource": "GitHub",
-      "apkUrls": "[]"
-    },
-    {
       "id": "com.blacklabelhq.sotn",
       "url": "https://github.com/dmillerzx/SymphonyRecomp-Ultimate-Android",
       "author": "dmillerzx",
       "name": "SymphonyRecomp Ultimate",
-      "installedVersion": "v0.13",
-      "latestVersion": "v0.13",
+      "installedVersion": "v0.14.13",
+      "latestVersion": "v0.14.13",
       "apkUrls": "[]",
       "otherAssetUrls": "[]",
       "preferredApkIndex": 0,
@@ -568,6 +536,54 @@
       ],
       "allowIdChange": false,
       "overrideSource": "HTML"
+    },
+    {
+      "id": "io.github.shmargus.gsrecomp",
+      "url": "https://github.com/Shmargus/GSRecomp",
+      "author": "Shmargus",
+      "name": "Golden Sun Recompiled",
+      "installedVersion": "0.9.3",
+      "latestVersion": "0.9.3",
+      "apkUrls": "[[\"GoldenSunRecompiled-0.9.3-android.apk\", \"https://github.com/Shmargus/GSRecomp/releases/download/0.9.3/GoldenSunRecompiled-0.9.3-android.apk\"]]",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\": true, \"fallbackToOlderReleases\": true, \"apkFilterRegEx\": \"GoldenSunRecompiled-.*-android\\\\.apk$\", \"versionDetection\": true, \"appName\": \"Golden Sun Recompiled\", \"appAuthor\": \"Shmargus\", \"about\": \"Golden Sun & The Lost Age Native Static Recompilation\"}",
+      "categories": [
+        "Port"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "com.douglashalse.ssx3",
+      "url": "https://github.com/dmillerzx/SSX3RecompAndroid",
+      "author": "dmillerzx",
+      "name": "SSX 3",
+      "installedVersion": "0.1.14-vk11-perf",
+      "latestVersion": "0.1.14-vk11-perf",
+      "apkUrls": "[[\"ssx3-android-0.1.14-vk11-perf.apk\", \"https://github.com/dmillerzx/SSX3RecompAndroid/releases/download/android-v0.1.14-vk11-perf/ssx3-android-0.1.14-vk11-perf.apk\"]]",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\": false, \"fallbackToOlderReleases\": true, \"apkFilterRegEx\": \"ssx3-android-.*\\\\.apk$\", \"versionDetection\": true, \"versionExtractionRegEx\": \"([0-9]+\\\\.[0-9]+\\\\.[0-9]+)\", \"appName\": \"SSX 3\", \"appAuthor\": \"dmillerzx\", \"about\": \"SSX 3 (Original Xbox PAL) Native Static Recompilation\"}",
+      "categories": [
+        "Port"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
+    },
+    {
+      "id": "com.droiddeck.launcher",
+      "url": "https://github.com/Droid-Deck/DroidDeck",
+      "author": "Droid-Deck",
+      "name": "DroidDeck",
+      "installedVersion": "0.7.11",
+      "latestVersion": "0.7.11",
+      "apkUrls": "[[\"DroidDeck-0.7.11.apk\", \"https://github.com/Droid-Deck/DroidDeck/releases/download/0.7.11/DroidDeck-0.7.11.apk\"]]",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\": false, \"fallbackToOlderReleases\": true, \"apkFilterRegEx\": \"^DroidDeck-[0-9.]+\\\\.apk$\", \"versionDetection\": true, \"appName\": \"DroidDeck\", \"appAuthor\": \"Droid-Deck\", \"about\": \"SteamOS-style Steam launcher for Android\"}",
+      "categories": [
+        "Frontend"
+      ],
+      "allowIdChange": false,
+      "overrideSource": "GitHub"
     }
   ]
 }
