@@ -44,6 +44,8 @@ Starting in Chrome 136+, Chrome silently blocks `--remote-debugging-port` when l
   python .agents/skills/chrome-cdp-automation/scripts/cdp_interact.py --list
   ```
   Or: `Invoke-RestMethod -Uri "http://localhost:9222/json/list" | Select-Object id, title, url`
+- **Chrome 136+ `DevToolsActivePort` Fallback (when `/json/list` returns `404` or `playwright` is absent)**:
+  - Read `%LOCALAPPDATA%\Google\Chrome\User Data\DevToolsActivePort` (line 1 = port, line 2 = `/devtools/browser/<id>`) and connect directly via Python `websockets` using `Target.getTargets`, `Target.attachToTarget` (`flatten: true`), and `Runtime.evaluate`.
 
 ---
 

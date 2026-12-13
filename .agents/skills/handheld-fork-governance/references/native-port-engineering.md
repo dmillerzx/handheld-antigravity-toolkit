@@ -269,3 +269,9 @@ When implementing or porting force feedback or tactile rumble to Android handhel
      - Frame buffering & presentation: `VKR_FRAMES 3`, `AHardwareBuffer` zero-copy (`has_ahb` / `xbox_FramebufferPublishAHB`), `16.5ms` FIFO pacing.
      - Shader & pipeline throughput: `vsh_spv` SPIR-V JIT, persistent `VkPipelineCache`, `D24_UNORM_S8_UINT` depth format, `-DNO_SAMPLE_MASK`.
      - TBDR & CPU overhead: `STORE_OP_DONT_CARE` on offscreen depth/stencil, `last_ub` uniform-buffer dedup, `last_st_words` stencil state dedup.
+3. **Global Fault-Log Cap & Automated Invariant Gate (`xboxrecomp` / `SSX3`)**:
+   - In `signals_log()` (`src/main.c`), cap total entries globally (`if (lines >= 2000) return;`) regardless of `si_code`—never gate only on `code == 2` (`SEGV_ACCERR`), or `SEGV_MAPERR` (`code == 1`) unbacked guest/MMIO faults will saturate storage with multi-GB `open`/`write`/`close` traffic and trip shader-compile watchdogs.
+   - Pair `set_stencil()` `last_st_words` dedup and `vkr_draw`/`vkr_draw_vsh` `last_ub`/`ub_serial` updates with a deterministic `scripts/verify_android_invariants.py` check run before every post-rebase build.
+4. **Fork README, `FUNDING.yml` & Directory Badge Standard**:
+   - Include `.github/FUNDING.yml` (`github`, `ko_fi`, `buy_me_a_coffee`) and a single `Sponsor` badge (avoid per-platform sponsor badge clutter).
+   - Standardize fork `README.md` headers with clickable Obtainium one-click import (`https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/...`), `Verified: Retroid Pocket 5`, `License`, `Game Data: BYOD Required`, and verified live `DroidPorts`/`PlayPorted` directory badges (only add directory URLs after confirming they resolve and link to the fork).
