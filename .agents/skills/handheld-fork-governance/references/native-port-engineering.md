@@ -202,6 +202,7 @@ When implementing or porting force feedback or tactile rumble to Android handhel
    - If `sotn.log` instead logs `[Dispatcher] Skipping on-demand load of '<overlay>' at 0x... to prevent clobbering active overlay` (e.g., `no1` blocking `bo4`), the funcmap is already matched—the issue is the runtime dispatcher's active-overlay clobber guard preventing the stage transition from loading the target overlay.
    - **CD-ROM Sector LBA Registration Ordering (`LibCd.cs`)**: In `RecompOne.Runtime/sdk/LibCd.cs`, call `Dispatcher.LoadByLba(lba)` **before** `_cbReady` (`CdGetSector`) writes sectors to guest RAM and before `AdvancePos(1)` increments `CurrentLba`; otherwise `_pending` is `null` when `NotifyWrite` runs and overlays fall back to on-demand thrashing (`w0_000` / `w0_011`).
    - **Weapon/Consumable Overlay Shifts (`w0_XXX` / `w1_XXX`)**: If `generated/w0_*.cs` begins `DestroyEntity` with `Bios.Syscall` or `UNKOWN OP` (e.g., `w0_021` food items), `config_ultimate/funcmaps/w0_XXX.json` still has vanilla offsets. Scan `BIN/WEAPON0.BIN` for `0x27bdffe8` / `0x03e00008` (`jr $ra`), update `w0_XXX.json`, and regenerate both `w0_XXX.cs` and `w1_XXX.cs`.
+   - **Dual-Screen Companion Map State (`0x8006BB74`)**: Always decode the live packed `CastleMap` (`0x8006BB74`, `0x800` bytes, 4 cells/byte, 2 bits/cell) directly from PS1 RAM (and clear when `!Game.InGame || Game.IsLoading`) rather than caching visited rooms in C# memory—otherwise New Game, Game Over, and Load Save leave stale rooms on the secondary display.
 
 
 ---
