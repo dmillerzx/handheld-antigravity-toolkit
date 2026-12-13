@@ -203,6 +203,7 @@ When implementing or porting force feedback or tactile rumble to Android handhel
    - **CD-ROM Sector LBA Registration Ordering (`LibCd.cs`)**: In `RecompOne.Runtime/sdk/LibCd.cs`, call `Dispatcher.LoadByLba(lba)` **before** `_cbReady` (`CdGetSector`) writes sectors to guest RAM and before `AdvancePos(1)` increments `CurrentLba`; otherwise `_pending` is `null` when `NotifyWrite` runs and overlays fall back to on-demand thrashing (`w0_000` / `w0_011`).
    - **Weapon/Consumable Overlay Shifts (`w0_XXX` / `w1_XXX`)**: If `generated/w0_*.cs` begins `DestroyEntity` with `Bios.Syscall` or `UNKOWN OP` (e.g., `w0_021` food items), `config_ultimate/funcmaps/w0_XXX.json` still has vanilla offsets. Scan `BIN/WEAPON0.BIN` for `0x27bdffe8` / `0x03e00008` (`jr $ra`), update `w0_XXX.json`, and regenerate both `w0_XXX.cs` and `w1_XXX.cs`.
    - **Dual-Screen Companion Map State (`0x8006BB74`)**: Always decode the live packed `CastleMap` (`0x8006BB74`, `0x800` bytes, 4 cells/byte, 2 bits/cell) directly from PS1 RAM (and clear when `!Game.InGame || Game.IsLoading`) rather than caching visited rooms in C# memory—otherwise New Game, Game Over, and Load Save leave stale rooms on the secondary display.
+   - **Stage Overlay Header Pointers & Interior `jr $ra` Splits (`stwrp.json` / `strwrp.json`)**: If `sotn.log` reports `Warning: unmapped call` inside a stage overlay (e.g., `wrp` `0x8018C654`, `0x8018C950`, `0x8018CA58`), audit `config_ultimate/funcmaps/<overlay>.json` against the `.BIN` for multi-function entries containing interior `jr $ra` (`0x03E00008`) instructions or swallowing overlay header code pointers (`base + 0x00..0x28`), split at real function boundaries, and regenerate `<overlay>.cs` (+ `OverlayAliases.cs` for any cross-overlay references).
 
 
 ---
@@ -256,3 +257,15 @@ When implementing or porting force feedback or tactile rumble to Android handhel
 3. **ARM64 `xboxrecomp` Memory Span & Unaligned Atomics**:
    - On `__ANDROID__`, reserve the full 4 GB guest span (`1 << 32`, `g_span_whole_window = 1`) in `xbox_memory_layout.c` so `0x80010000` (`g_kernel_memory`) and `XBOX_CONTIG_BASE` do not collide with existing `---p` guard mappings.
    - Never use 64-bit `__sync_fetch_and_or` (`ldsetal`) on `uint8_t voice_locked[]` in `apu_vp.c` on ARM64 (triggers `SIGBUS` `BUS_ADRALN`); use 1-byte `__atomic_store_n` / `__atomic_load_n` on non-MSVC targets.
+
+---
+
+## 24. Post-Rebase Android Performance-Invariant Verification
+
+1. **Always Snapshot Before Rebasing**:
+   - Before rebasing a downstream Android branch onto `upstream/main`, create a local backup branch (`git branch -f backup/<branch>-pre-rebase HEAD`).
+2. **Mandatory Pre-Build Symbol Diff After Conflict Resolution**:
+   - Whenever resolving merge/rebase conflicts in renderer, audio, or platform files (`vkr.c`, `vkr_backend.c`, `fb_present_sdl.c`, `vk_context.cpp`), diff `backup/<branch>-pre-rebase..HEAD` and verify **none** of the following mobile/Adreno 650 optimizations were silently dropped:
+     - Frame buffering & presentation: `VKR_FRAMES 3`, `AHardwareBuffer` zero-copy (`has_ahb` / `xbox_FramebufferPublishAHB`), `16.5ms` FIFO pacing.
+     - Shader & pipeline throughput: `vsh_spv` SPIR-V JIT, persistent `VkPipelineCache`, `D24_UNORM_S8_UINT` depth format, `-DNO_SAMPLE_MASK`.
+     - TBDR & CPU overhead: `STORE_OP_DONT_CARE` on offscreen depth/stencil, `last_ub` uniform-buffer dedup, `last_st_words` stencil state dedup.

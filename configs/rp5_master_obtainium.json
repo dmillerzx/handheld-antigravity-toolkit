@@ -558,9 +558,9 @@
       "url": "https://github.com/dmillerzx/SSX3RecompAndroid",
       "author": "dmillerzx",
       "name": "SSX 3",
-      "installedVersion": "0.1.14-vk11-perf",
-      "latestVersion": "0.1.14-vk11-perf",
-      "apkUrls": "[[\"ssx3-android-0.1.14-vk11-perf.apk\", \"https://github.com/dmillerzx/SSX3RecompAndroid/releases/download/android-v0.1.14-vk11-perf/ssx3-android-0.1.14-vk11-perf.apk\"]]",
+      "installedVersion": "0.2.2-vk11-perf",
+      "latestVersion": "0.2.2-vk11-perf",
+      "apkUrls": "[[\"ssx3-android-0.2.2-vk11-perf.apk\", \"https://github.com/dmillerzx/SSX3RecompAndroid/releases/download/android-v0.2.2-vk11-perf/ssx3-android-0.2.2-vk11-perf.apk\"]]",
       "preferredApkIndex": 0,
       "additionalSettings": "{\"includePrereleases\": false, \"fallbackToOlderReleases\": true, \"apkFilterRegEx\": \"ssx3-android-.*\\\\.apk$\", \"versionDetection\": true, \"versionExtractionRegEx\": \"([0-9]+\\\\.[0-9]+\\\\.[0-9]+)\", \"appName\": \"SSX 3\", \"appAuthor\": \"dmillerzx\", \"about\": \"SSX 3 (Original Xbox PAL) Native Static Recompilation\"}",
       "categories": [

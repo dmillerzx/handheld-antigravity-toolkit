@@ -16,6 +16,8 @@ This document records every optimization applied to the workspace and Antigravit
 | **Skill Progressive Disclosure** | Split 4 oversized `SKILL.md` files into lean entrypoints + `references/` | `adreno-gpu-drivers` (7.5 KB), `google-workspace-mcp` (6.7 KB), `homelab-infrastructure-audit` (4.8 KB), `chrome-cdp-automation` (4.5 KB) | `adreno-gpu-drivers` (1.1 KB), `google-workspace-mcp` (1.0 KB), `homelab-infrastructure-audit` (0.9 KB), `chrome-cdp-automation` (1.1 KB) — **~19.4 KB -> ~4.1 KB (~79% reduction on load)** |
 | **PreToolUse Safety Gate** | Upgraded `.agents/hooks/safety_gate.py` | Only checked RP5 paths, monolithic scripts, force-push | Added PowerShell `gh` backtick guard, third-party `gh issue create` `force_ask`, and `.leak-patterns` staged diff scan |
 | **PostToolUse Lint & Validator** | Upgraded `.agents/hooks/post_edit_lint.py` | Only ran `ruff` on `.py` | Added `.json` syntax validation and `.ps1` PowerShell AST syntax validation |
+| **Auto-Compaction (2026-12-12)** | Updated User env `AGY_CLI_AUTO_COMPACT_OVERRIDE=250K` | `80%` | Fixed 250K-token compaction threshold |
+| **CLI Settings (2026-12-12)** | Updated `~/.gemini/antigravity-cli/settings.json` (`verbosity: "low"`, `notifications: true`, `useAICredits: false`, Orchestrator Planner `Gemini 4 Neon (Medium)`) | Default verbosity/notifications/AI credits/Planner | Concise output, notifications enabled, `useAICredits` disabled, Neon Planner |
 
 ---
 
@@ -49,6 +51,21 @@ Remove-Item `
 ```powershell
 [Environment]::SetEnvironmentVariable("AGY_CLI_AUTO_COMPACT_OVERRIDE", $null, "User")
 Unregister-ScheduledTask -TaskName "AntigravityEnv_WeeklyHealthCheck" -Confirm:$false
+```
+
+### Revert 2026-12-12 CLI Tuning (`AGY_CLI_AUTO_COMPACT_OVERRIDE` & `settings.json`)
+```powershell
+# Restore previous 80% threshold (or use $null to remove)
+[Environment]::SetEnvironmentVariable("AGY_CLI_AUTO_COMPACT_OVERRIDE", "80%", "User")
+
+# Remove 2026-12-12 overrides from ~/.gemini/antigravity-cli/settings.json
+$settingsPath = "$env:USERPROFILE\.gemini\antigravity-cli\settings.json"
+$cfg = Get-Content $settingsPath -Raw | ConvertFrom-Json
+$cfg.PSObject.Properties.Remove("verbosity")
+$cfg.PSObject.Properties.Remove("notifications")
+$cfg.PSObject.Properties.Remove("useAICredits")
+$cfg.PSObject.Properties.Remove("orchestrator")
+$cfg | ConvertTo-Json -Depth 10 | Set-Content $settingsPath -Encoding UTF8
 ```
 
 ### Note on Non-Reversible Cleanups
