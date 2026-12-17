@@ -18,6 +18,8 @@ This document records every optimization applied to the workspace and Antigravit
 | **PostToolUse Lint & Validator** | Upgraded `.agents/hooks/post_edit_lint.py` | Only ran `ruff` on `.py` | Added `.json` syntax validation and `.ps1` PowerShell AST syntax validation |
 | **Auto-Compaction (2026-12-12)** | Updated User env `AGY_CLI_AUTO_COMPACT_OVERRIDE=250K` | `80%` | Fixed 250K-token compaction threshold |
 | **CLI Settings (2026-12-12)** | Updated `~/.gemini/antigravity-cli/settings.json` (`verbosity: "low"`, `notifications: true`, `useAICredits: false`, Orchestrator Planner `Gemini 4 Neon (Medium)`) | Default verbosity/notifications/AI credits/Planner | Concise output, notifications enabled, `useAICredits` disabled, Neon Planner |
+| **Fallback CLIs (2026-12-17)** | Installed PowerShell 7 (`pwsh`), GitHub Copilot CLI (`copilot`), and OpenCode 2 (`opencode`); configured `~/.config/opencode/opencode.jsonc`, mirrored MCP configs, added `HANDOFF.md` rule + `.gitignore` entries | Single-agent (`agy` only) | Zero-cost quota fallback CLIs sharing `AGENTS.md`, `.agents/skills/`, and mirrored MCP servers |
+| **MCP Mirror Locations (2026-12-17)** | Mirrored active MCP servers (`google-workspace`) across all three user-level configs (never commit credentials) | Antigravity only (`~/.gemini/config/mcp_config.json`) | Keep `~/.gemini/config/mcp_config.json`, `~/.config/opencode/opencode.jsonc` (`mcp.servers.*`), and `~/.copilot/mcp-config.json` (`mcpServers.*`) in sync when adding new servers |
 
 ---
 

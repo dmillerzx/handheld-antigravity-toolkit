@@ -51,6 +51,9 @@ docs/review/
 configs/system_backup/
 .idea/
 .vscode/
+.opencode/
+.copilot/
+HANDOFF.md
 .leak-patterns
 
 # Extracted native port binary assets (OTR, O2R, RSDK)

@@ -52,3 +52,12 @@ MicroSD            /storage/<SD_ID>/
 - **Homelab Infrastructure Auditing**: [`.agents/skills/homelab-infrastructure-audit/SKILL.md`](.agents/skills/homelab-infrastructure-audit/SKILL.md)
 - **DirectXbox-Recomp Titles, Audio, BLE Input & UWP**: [`.agents/skills/directxbox-recomp/SKILL.md`](.agents/skills/directxbox-recomp/SKILL.md)
 - **Human Writing Engine (Ghost)**: [`.agents/skills/ghost/SKILL.md`](.agents/skills/ghost/SKILL.md)
+## Session Handoffs (`HANDOFF.md`)
+- For multi-step or ongoing work, maintain a concise `HANDOFF.md` at the repo root (overwrite it—do not append history; keep it under 40 lines).
+- Update `HANDOFF.md` at natural milestones, before stopping, or whenever asked to "save state" / "handoff." Skip it for quick, single-turn tasks.
+- Always include four short sections with exact file paths:
+  1. **Done** (completed items + commit/files touched)
+  2. **In Progress** (unfinished work, failing tests, or open bugs)
+  3. **Next** (the exact next step to execute)
+  4. **Decisions / Rejected** (approaches already ruled out so the next agent does not retry them)
+- When starting a new session on ongoing work, check `HANDOFF.md` and `git status` first before asking clarifying questions.
