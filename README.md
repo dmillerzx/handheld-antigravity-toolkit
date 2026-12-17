@@ -66,9 +66,10 @@ Get a factory-fresh or reset Retroid Pocket 5 fully configured in minutes:
 
 ### 4. Native Android Ports & Decompilations Ecosystem
 - Manages 25+ native Android C/C++/.NET source ports, static recompilations, and standalone fan projects launched directly from ES-DE via `/storage/<SD_ID>/ROMs/ports/*.app` using `%ANDROIDAPP%=%FILEINJECT%`:
-  - **OutRun 2006: Coast 2 Coast (`org.outrun2.c2c` — `v1.1.0-preview`)**: Native Android `arm64-v8a` Vulkan 1080p 60 FPS port with persistent pipeline cache, Xbox C2C haptics, auto-detected `16:9`/`4:3` aspect ratio, procedural 3D Xbox ABXY badges, and interactive SAF folder setup
-  - **Castlevania: Symphony of the Night Ultimate (`com.blacklabelhq.sotn` — `v0.14.7`)**: Static recompilation of *SOTN Ultimate v1.5* with GLES 3.0 renderer, 2x XP/Drop QoL toggles, interactive SAF disc folder picker, and `libmain.so` diagnostics
-  - **N64 Static Recompilations**: Banjo-Kazooie Recompiled (`com.aure.banjorecomp` — `android-v0.1.8`, Turnip loader, auto-hydration, ZL/L1 crouch), Diddy Kong Racing Recompiled (`io.github.thatguymcd.dkrr.preview` — `v1.0.16-android-r3`, Adreno 650 compute guards, 60 FPS interpolated), Donkey Kong 64 Recompiled (`com.deivid22srk.dk64recomp`)
+  - **OutRun 2006: Coast 2 Coast (`org.outrun2.c2c` — `v1.1.3-preview`)**: Native Android `arm64-v8a` Vulkan 1080p 60 FPS port with persistent pipeline cache, Xbox C2C haptics, auto-detected `16:9`/`4:3` aspect ratio, procedural 3D Xbox ABXY badges, and interactive SAF folder setup
+  - **Castlevania: Symphony of the Night Ultimate (`com.blacklabelhq.sotn` — `v0.14.15`)**: Static recompilation of *SOTN Ultimate v1.5* with GLES 3.0 renderer, 16:9 widescreen & edge clamping, 2x XP/Drop QoL toggles, dual-screen Castle Map, and interactive SAF disc folder picker
+  - **SSX 3 (`com.douglashalse.ssx3` — `android-v0.2.7`)**: Native ARM64 Xbox static recompilation with Vulkan 1.1 + `AHardwareBuffer` zero-copy presentation, VSH SPIR-V JIT + pipeline cache, 1080p 60 FPS, and in-app SAF XISO import
+  - **N64 Static Recompilations**: Banjo-Kazooie Recompiled (`com.aure.banjorecomp` — `android-v0.1.8`, Turnip loader, auto-hydration, ZL/L1 crouch), Diddy Kong Racing Recompiled (`io.github.thatguymcd.dkrr.preview` — `v1.0.18-android-r1`, Adreno 650 compute guards, 60 FPS interpolated), Donkey Kong 64 Recompiled (`com.deivid22srk.dk64recomp`)
   - **N64 & Zelda Classics**: Ship of Harkinian (OOT), 2 Ship 2 Harkinian (MM), Mario Kart 64 (SpaghettiKart), Star Fox 64 (Starship), GoldenEye 007 (Recomp), Perfect Dark, Paper Mario 64 (PaperBoat), Super Mario 64 (`sm64ex-alo`)
   - **GBA / Wii / Xbox / PC Ports**: Final Fantasy Tactics Advance (`ffta-recomp`), The Minish Cap (`tmc`), Halo: CE (`halo-ce-android`), New Super Mario Bros. Wii (`NSMB-Wii-Multiplayer-Recompilation`), DriftDroid, Dusklight, AM2R, Sonic Mania Plus (`RSDKv5`), CannonBall: OutRun
   - **Retro 2D & Fan Overhauls**: Zelda 3 (A Link to the Past), Apotris, Sonic 3 A.I.R., Sonic Robo Blast 2 (SRB2), Mega Man X: Regenesis, Mega Man X8 16-Bit Demake, Balatro, Space Cadet 3D Pinball, PokeMMO
@@ -86,10 +87,10 @@ Get a factory-fresh or reset Retroid Pocket 5 fully configured in minutes:
   - Automates complex Android Storage Access Framework (DocumentsUI) file pickers with search-and-select routines.
 
 ### 7. Upstream App Tracking via Obtainium (`configs/rp5_master_obtainium.json`)
-- Tracks **32 open-source emulators, utilities, and native Android ports** directly from upstream GitHub releases and buildbots:
+- Tracks **33 open-source emulators, utilities, and native Android ports** directly from upstream GitHub releases and buildbots:
   - **Emulators**: ARM SX2, NetherSX2, Vita3K, Azahar 3DS, Flycast, hakuX (Xbox), PPSSPP (`ppsspp.org` HTML tracker), and RetroArch AArch64 (Libretro buildbot)
-  - **Frontends & Utilities**: Obtainium (`arm64-v8a`), Daijishō, and OdinTools
-  - **Native Android Ports**: OutRun 2006, SymphonyRecomp Ultimate (`\.apk$`), BanjoRecomp, DKR-R, DK64 Recomp, Ship of Harkinian, 2 Ship 2 Harkinian, Zelda 3, SpaghettiKart, Starship, Perfect Dark, Apotris, SRB2, Sonic 3 A.I.R., Space Cadet Pinball, Halo CE, NSMB Wii, DriftDroid, Minish Cap, Dusklight, and FFTA Recomp
+  - **Frontends & Utilities**: Obtainium (`arm64-v8a`), Daijishō, DroidDeck, and OdinTools
+  - **Native Android Ports**: OutRun 2006, SymphonyRecomp Ultimate (`\.apk$`), SSX 3, BanjoRecomp, DKR-R, DK64 Recomp, Ship of Harkinian, 2 Ship 2 Harkinian, Zelda 3, SpaghettiKart, Starship, Perfect Dark, Apotris, SRB2, Sonic 3 A.I.R., Space Cadet Pinball, Halo CE, NSMB Wii, DriftDroid, Minish Cap, Dusklight, FFTA Recomp, and Golden Sun Recompiled
 
 ### 8. Automated RetroArch 2D Engine Provisioning (`scripts/download_retroarch_cores.py`)
 - Downloads 11 designated 2D and arcade Libretro cores from the official Libretro buildbot.
@@ -152,7 +153,9 @@ MicroSD Storage    /storage/<SD_ID>/
 - **OutRun 2006: Coast 2 Coast ([Native Android Recompilation](https://github.com/dmillerzx/outrun2-decomp))**:
   - Standalone ARM64 Android native port running full 1080p 60 FPS with SDL2 + Vulkan rendering, persistent pipeline caching, touch overlay controls, and Xbox C2C haptics; PPSSPP (`4x` 1080p) and ARM SX2 (`2.0x` 1080p) profiles are also preconfigured.
 - **Castlevania: Symphony of the Night Ultimate v1.5 ([SymphonyRecomp-Ultimate-Android](https://github.com/dmillerzx/SymphonyRecomp-Ultimate-Android))**:
-  - Static ARM64 recompilation featuring the Ultimate v1.5 patchset, OpenGL ES 3.0 FBO presentation fixes, true `16:9` widescreen presentation, 2x XP/Drop QoL toggles, and VSync pacing at native 1080p 60 FPS.
+  - Static ARM64 recompilation featuring the Ultimate v1.5 patchset, OpenGL ES 3.0 FBO presentation fixes, true `16:9` widescreen presentation, 2x XP/Drop QoL toggles, dual-screen Castle Map, and VSync pacing at native 1080p 60 FPS.
+- **SSX 3 ([SSX3RecompAndroid](https://github.com/dmillerzx/SSX3RecompAndroid))**:
+  - Native ARM64 Original Xbox static recompilation running 1080p 60 FPS on RP5 with Vulkan 1.1 + `AHardwareBuffer` zero-copy presentation, VSH SPIR-V JIT + persistent pipeline cache, 48 kHz AAudio, and in-app SAF XISO import.
 - **Apotris (Native Port)**:
   - Standalone ARM64 APK running at native 60fps with full gamepad mapping; bypasses GBA emulation.
 - **Banjo-Kazooie ([BanjoRecomp-Android](https://github.com/dmillerzx/BanjoRecomp-Android))**:
