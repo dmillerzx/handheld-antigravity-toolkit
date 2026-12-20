@@ -8,6 +8,7 @@ Real-time file monitoring (`MsMpEng.exe`) severely degrades build throughput dur
 - `%USERPROFILE%\.gradle` (Gradle daemon, JAR transforms & cache)
 - `%USERPROFILE%\.android` (Android SDK debug keystores & configs)
 - `%USERPROFILE%\.gemini` (Antigravity CLI runtime, logs, & transcripts)
+- `%LOCALAPPDATA%\uv` (`uv` package and wheel cache)
 - `%LOCALAPPDATA%\pip\cache` (Python wheel cache)
 - `%LOCALAPPDATA%\npm-cache` (NPM dependency cache)
 - `%LOCALAPPDATA%\Programs\Python` (Python runtime & site-packages)
@@ -28,6 +29,11 @@ foreach ($p in $devPaths) {
     if (Test-Path $p) { Add-MpPreference -ExclusionPath $p -ErrorAction SilentlyContinue }
 }
 ```
+
+### Build Tool Process Exclusions & `BelowNormal` Priority (UI Responsiveness)
+To prevent parallel C++/NDK builds (`clang++.exe`, `ninja.exe`, `cmake.exe`) from starving interactive apps (Windows Terminal, Chrome, `dwm.exe`) or triggering `MsMpEng.exe` scan overhead:
+- **Defender Process Exclusions**: `Add-MpPreference -ExclusionProcess @('clang++.exe', 'ninja.exe', 'cmake.exe')`
+- **IFEO `BelowNormal` Priority**: Set `CpuPriorityClass = 5` (`DWORD`) under `HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\<exe>\PerfOptions` for `clang++.exe` and `ninja.exe`.
 
 ---
 
@@ -80,7 +86,7 @@ To prevent bloating the system Python 3.12 environment with CUDA wheels and heav
 
 - **Binary Location**: `%USERPROFILE%\.local\bin\uv.exe`
 - **PATH Requirement**: Ensure `C:\Users\<user>\.local\bin` is prioritized in User `PATH`.
-- **Defender Exclusion**: Register `%USERPROFILE%\.local\bin` in Windows Defender exclusions to ensure zero-latency process invocation.
+- **Defender Exclusion**: Register `%USERPROFILE%\.local\bin` and `%LOCALAPPDATA%\uv` in Windows Defender exclusions to ensure zero-latency process invocation and wheel caching.
 - **Workflow**: Create isolated project environments via `uv venv` and `uv pip install` instead of installing globally.
 
 ---
@@ -100,3 +106,22 @@ When transferring multi-hundred-gigabyte media collections across 2.5GbE/1GbE LA
    </movie>
    ```
 3. **Deterministic Multi-Point Audit**: Run `workstation/scripts/audit_db_movies.ps1` to assert exact byte match (`srcLen == dstLen`), Matroska EBML signature (`0x1A 0x45 0xDF 0xA3`), and tail seek readability before any source cleanup.
+
+---
+
+## 14. Unattended-Reboot Prevention, Drift Guard & Quiet-Fan Power Profile
+
+1. **Windows Update No-Auto-Reboot Policy**:
+   - Under `HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU`: `NoAutoUpdate = 0`, `AUOptions = 3` (Auto download and notify for install), `NoAutoRebootWithLoggedOnUsers = 1`, `AlwaysAutoRebootAtScheduledTime = 0`.
+   - Under `HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings`: `RestartNotificationsAllowed2 = 1`.
+2. **Automated Drift Guard (`WorkstationTuning_Guard`)**:
+   - Registered via `workstation/scripts/register_workstation_guard_tasks.ps1` to run `workstation/scripts/guard_workstation_state.ps1` silently as `SYSTEM` at Startup and every 4 hours.
+   - Re-enforces: Dell telemetry (`DellTechHub`, `DellClientManagementService` — skipped while `DellCommandUpdate` or `dcu-cli` is running so active scans/updates don't lose their backend service) `Manual`/`Stopped` while preserving `DPMService`; `GamingServices`/`GamingServicesNet` `Manual` (`Start=3`, graceful stop without killing packaged workers) + `\Microsoft\XblGameSave\XblGameSaveTask` disabled + Xbox services (`XboxService`, `XblAuthManager`, `XblGameSave`, `XboxNetApiSvc`) `Manual`/`Stopped` + `XboxPcAppFT` stopped; Windows Update no-auto-reboot keys; Windows DataCollection `AllowTelemetry=0`; Intel DPST disabled (via dynamically resolved user profile `Desktop\Scripts_and_Tools\dpst-control-1.0\dpst-control.ps1`); the custom `Balanced` power profile; **`logioptionsplus_agent` spin guard** (kills `logioptionsplus_agent` directly before restarting `OptionsPlusUpdaterService` if uptime `> 10 min` and lifetime average CPU `> 15%` of a core); and **`Peace.lnk` startup drift guard** (moves `Peace.lnk` to `%LOCALAPPDATA%\WorkstationTuning\Startup_Backup\Peace.lnk`, since Equalizer APO runs at the driver level without the Peace GUI).
+3. **Weekly Maintenance (`WorkstationTuning_WeeklyMaintenance`)**:
+   - Runs `workstation/scripts/weekly_maintenance.ps1` Sundays at 03:00 as `SYSTEM` to prune temp files (`>7 days`, with bottom-up empty directory cleanup) and run `DISM /StartComponentCleanup` when `PendingReboot` is `False`.
+4. **Quiet-Fan `Balanced` Power Profile (`381b4222-f694-41f0-9685-ff5bb260df2e`)**:
+   - Backed up at `workstation/configs/balanced_quiet_fan.pow` (pre-fix snapshot: `balanced_quiet_fan_pre_boost_fix.pow`).
+   - Keeps `STANDBYIDLE` AC=`0` / DC=`600`, `HIBERNATEIDLE` AC=`0`, `RTCWAKE`=`0`, `PROCFREQMAX`=`2800 MHz`, `SYSCOOLPOL`=`0` (Passive), `PERFEPP` AC=`60%` / DC=`70%`, `PROCTHROTTLEMAX`=`100%`, and `PERFBOOSTMODE`=`3` (Efficient Enabled) on both AC & DC to cap boost at 2.80 GHz without Turbo Boost fan spikes.
+   - **Setting Interaction**: `PERFBOOSTMODE = 0` (Disabled) + `PROCTHROTTLEMAX = 99%` locks the i7-11800H to its 2.30 GHz base clock and makes `PROCFREQMAX` unreachable; use `PERFBOOSTMODE = 3` + `PROCTHROTTLEMAX = 100%` whenever capping boost via `PROCFREQMAX`.
+   - **Persistence Invariant**: Never tune only in the Power Options GUI—always update `workstation/scripts/guard_workstation_state.ps1` and re-export `workstation/configs/balanced_quiet_fan.pow` so `WorkstationTuning_Guard` does not revert changes.
+   - **Shared-Cooler dGPU Audit**: Because the Precision 5560 CPU and NVIDIA RTX A2000 share heatpipes, verify `nvidia-smi` shows `0 MiB` / `Disp.A: Off` / no active processes and `PCIe Link State Power Management = 2` when diagnosing idle fan noise.

@@ -20,6 +20,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\lock_audio_service
 ```
 Confirms that Peace Equalizer APO (PID active, `peace.txt`, RNNoise VST plugin) is healthy and Waves services remain stopped.
 
+### Equalizer APO `UpdateChecker` Logon Delay
+Equalizer APO's built-in `EqualizerAPOUpdateChecker` scheduled task runs `C:\Program Files\EqualizerAPO\UpdateChecker.exe -a` at logon with no delay. Even with `RunOnlyIfNetworkAvailable` enabled, Task Scheduler may treat virtual/initializing adapters as connected before Wi-Fi and DNS finish initializing after a reboot, throwing `Host equalizerapo.sourceforge.io not found`. Add a 60-second (`PT1M`) logon trigger delay:
+
+```powershell
+$task = Get-ScheduledTask -TaskName 'EqualizerAPOUpdateChecker'
+$trigger = $task.Triggers[0]
+$trigger.Delay = 'PT60S'
+Set-ScheduledTask -TaskName 'EqualizerAPOUpdateChecker' -Trigger $trigger | Out-Null
+```
+
 ---
 
 ## 2. Dell Precision 5560 Service Boundary & Memory Reclamation
@@ -95,18 +105,21 @@ Before installing anything that adds services, scheduled tasks, startup entries,
 Microsoft Gaming Services (`GamingServices`, `GamingServicesNet`) automatically register ETW custom triggers and are repeatedly re-awakened by the background COM helper `XboxPcAppFT.exe -Embedding`.
 
 ### Enforcement Architecture
-- **Registry Start Type**: Must be forced directly to `Start = 3` (Manual) in `HKLM:\SYSTEM\CurrentControlSet\Services\GamingServices` and `GamingServicesNet`.
-- **COM Helper Termination**: `XboxPcAppFT.exe` must be killed; otherwise, background OLE/COM calls will trigger the service back to running state.
-- **Associated Xbox Services**: Set `XboxService`, `XblAuthManager`, `XblGameSave`, and `XboxNetApiSvc` to `Manual` and stop them.
+- **Registry Start Type**: Force `GamingServices` and `GamingServicesNet` to `Start = 3` (Manual) in `HKLM:\SYSTEM\CurrentControlSet\Services\GamingServices` and `GamingServicesNet`. Do **not** set `Start = 4` (Disabled) or `Stop-Process -Force` on `gamingservices.exe` — Windows `StateRepository` treats a disabled/crashed `WIN32_PACKAGED_PROCESS` as broken and automatically reinstalls it (`Event 7045`) back to `Automatic` (`Start = 2`).
+- **Scheduled Task**: Disable `\Microsoft\XblGameSave\XblGameSaveTask`.
+- **COM Helper Termination**: Kill `XboxPcAppFT.exe` and gracefully `Stop-Service` on `GamingServicesNet`, `GamingServices`, `XboxService`, `XblAuthManager`, `XblGameSave`, and `XboxNetApiSvc`. (To remove the ETW-triggered service permanently if Xbox/Store games are unused, uninstall the `Microsoft.GamingServices` Appx package.)
 
 ```powershell
-# Force registry start type to Manual (3)
+# Force registry start type to Manual (3) and stop gracefully
 Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\GamingServices" -Name "Start" -Value 3 -Type DWord -Force
 Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\GamingServicesNet" -Name "Start" -Value 3 -Type DWord -Force
 
-# Kill background COM embedding task and stop services
-Stop-Process -Name XboxPcAppFT, gamingservices, gamingservicesnet -Force -ErrorAction SilentlyContinue
-Stop-Service -Name GamingServices, GamingServicesNet, XboxService, XblAuthManager, XblGameSave, XboxNetApiSvc -Force -ErrorAction SilentlyContinue
+Stop-Process -Name XboxPcAppFT -Force -ErrorAction SilentlyContinue
+foreach ($s in @('GamingServicesNet', 'GamingServices', 'XboxService', 'XblAuthManager', 'XblGameSave', 'XboxNetApiSvc')) {
+    Set-Service -Name $s -StartupType Manual -ErrorAction SilentlyContinue
+    Stop-Service -Name $s -Force -ErrorAction SilentlyContinue
+}
+Disable-ScheduledTask -TaskPath "\Microsoft\XblGameSave\" -TaskName "XblGameSaveTask" -ErrorAction SilentlyContinue
 ```
 
 ---
@@ -129,6 +142,23 @@ if (-not (Test-Path $edgePolicy)) { New-Item -Path $edgePolicy -Force | Out-Null
 Set-ItemProperty -Path $edgePolicy -Name "StartupBoostEnabled" -Value 0 -Type DWord -Force
 Set-ItemProperty -Path $edgePolicy -Name "BackgroundModeEnabled" -Value 0 -Type DWord -Force
 ```
+
+---
+
+## 13. Unattended App Removal & PowerShell Audit Hygiene
+
+1. **Bounded Uninstaller Timeouts & Per-User Fallback**:
+   - Uninstall MSI-backed helpers silently with `msiexec.exe /x {GUID} /qn /norestart`.
+   - Never invoke an unverified `.exe` uninstaller with `Start-Process -Wait` unconditionally; wrap with `WaitForExit(15000)` and terminate if it blocks on a modal UI prompt (e.g., `G2MUninstall.exe`).
+   - For per-user `%LOCALAPPDATA%` apps whose uninstaller requires GUI interaction, kill active processes, unregister matching scheduled tasks, delete `%LOCALAPPDATA%\<App>`, and remove `HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\<App>`.
+2. **`Set-Service -Name` Array Pitfall**:
+   - Unlike `Stop-Service -Name`, `Set-Service -Name` only accepts a single `[string]` (passing an array throws `ParameterBindingException`). Always iterate with `foreach ($s in @(...))`.
+3. **Fast Audit Scanning**:
+   - Avoid `Get-ChildItem $env:USERPROFILE -Recurse` or PowerShell regex over raw `.exe` byte arrays; target specific directories (e.g. `$env:LOCALAPPDATA\Packages` for WSL `ext4.vhdx`) and use Python for binary string checks.
+4. **Admin-Context `winget` & Direct MSI Fallback**:
+   - Because `EnableLUA = 0` (UAC disabled) on this workstation, all interactive tokens carry the `Administrators` group (even `RunLevel Limited` tasks). Exclude `Spotify.Spotify` from `winget` batches and rely on Spotify's built-in updater.
+   - **foobar2000 (x86 only)**: Always preserve the x86 install (`C:\Program Files (x86)\foobar2000`) for plugin compatibility; do not use `winget` (`PeterPawlowski.foobar2000` defaults to x64). Update using the Authenticode-verified official x86 installer (`foobar2000_v<ver>.exe /S /D=C:\Program Files (x86)\foobar2000`).
+   - When `GitHub.cli` lags on `winget`, verify `cli/cli` latest release via GitHub API and install the SHA256-verified official MSI (`gh_<ver>_windows_amd64.msi`) directly.
 
 ---
 

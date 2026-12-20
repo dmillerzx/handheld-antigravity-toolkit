@@ -100,8 +100,6 @@ $manualServices = @(
     'InventorySvc',
     'NVWMI',
     'XboxService',
-    'GamingServices',
-    'GamingServicesNet',
     'GameInputRedistService',
     'DellTechHub',
     'DellClientManagementService'
@@ -152,8 +150,8 @@ foreach ($oem in $oemList) {
 
 Write-Host "[OK] DriverStore Pruning Complete: $deletedCount superseded packages safely removed, $keptCount active/in-use packages protected."
 
-# 6. Microsoft Gaming Services & COM Embedding Suppression
-Write-Host "`n--- Configuring Microsoft Gaming Services & Background COM (Manual/Stopped) ---"
+# 6. Microsoft Gaming Services (Manual; avoid killing packaged workers) & COM Embedding Suppression
+Write-Host "`n--- Configuring Microsoft Gaming Services (Manual) & Background COM (Stopped) ---"
 $gamingRegs = @(
     "HKLM:\SYSTEM\CurrentControlSet\Services\GamingServices",
     "HKLM:\SYSTEM\CurrentControlSet\Services\GamingServicesNet"
@@ -164,17 +162,21 @@ foreach ($reg in $gamingRegs) {
     }
 }
 
-# Kill background COM embedding task and active service workers
-Stop-Process -Name XboxPcAppFT, gamingservices, gamingservicesnet -Force -ErrorAction SilentlyContinue
-$xboxServices = @('GamingServices', 'GamingServicesNet', 'XboxService', 'XblAuthManager', 'XblGameSave', 'XboxNetApiSvc')
+# Kill background COM embedding task and gracefully stop services
+Stop-Process -Name XboxPcAppFT -Force -ErrorAction SilentlyContinue
+$xboxServices = @('GamingServicesNet', 'GamingServices', 'XboxService', 'XblAuthManager', 'XblGameSave', 'XboxNetApiSvc')
 foreach ($x in $xboxServices) {
     $svc = Get-Service -Name $x -ErrorAction SilentlyContinue
     if ($svc) {
-        Stop-Service -Name $x -Force -ErrorAction SilentlyContinue
         Set-Service -Name $x -StartupType Manual -ErrorAction SilentlyContinue
+        Stop-Service -Name $x -Force -ErrorAction SilentlyContinue
     }
 }
-Write-Host "[OK] Gaming Services Start set to Manual (3) and background COM helper stopped."
+$xblTask = Get-ScheduledTask -TaskPath "\Microsoft\XblGameSave\" -TaskName "XblGameSaveTask" -ErrorAction SilentlyContinue
+if ($xblTask -and $xblTask.State -ne 'Disabled') {
+    Disable-ScheduledTask -TaskPath "\Microsoft\XblGameSave\" -TaskName "XblGameSaveTask" -ErrorAction SilentlyContinue | Out-Null
+}
+Write-Host "[OK] Gaming Services Start set to Manual (3), XblGameSaveTask disabled, and background COM helper stopped."
 
 # 7. Windows Defender High-Confidence Developer Exclusions
 Write-Host "`n--- Applying Developer Directory Exclusions for Windows Defender ---"
@@ -185,6 +187,8 @@ $devPaths = @(
     "$userProfile\.gradle",
     "$userProfile\.android",
     "$userProfile\.gemini",
+    "$userProfile\.local\bin",
+    "$localAppData\uv",
     "$localAppData\pip\cache",
     "$localAppData\npm-cache",
     "$localAppData\Programs\Python",
@@ -198,6 +202,12 @@ foreach ($p in $devPaths) {
 }
 # Remove redundant child exclusion if present
 Remove-MpPreference -ExclusionPath "$userProfile\Documents\AntigravityWorkingDir\DKR-R" -ErrorAction SilentlyContinue
+
+# 8. Windows Telemetry Policy
+$dcPolicy = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection"
+if (-not (Test-Path $dcPolicy)) { New-Item -Path $dcPolicy -Force -ErrorAction SilentlyContinue | Out-Null }
+Set-ItemProperty -Path $dcPolicy -Name "AllowTelemetry" -Value 0 -Type DWord -Force -ErrorAction SilentlyContinue
+Write-Host "[OK] Windows DataCollection AllowTelemetry policy set to 0."
 
 Write-Host "`n=========================================================="
 Write-Host "  OPTIMIZATIONS APPLIED SUCCESSFULLY                      "

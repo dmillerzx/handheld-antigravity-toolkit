@@ -31,3 +31,12 @@ python scripts/fetch_youtube.py "<youtube_url_or_video_id>" --json
    - Extracting box64/FEX environment flags, DXVK settings, and game compatibility tricks from YouTube walkthroughs.
 3. **Chapter-Targeted Inquiries**:
    - Skimming the extracted `## Chapters & Timestamps` section to pinpoint the exact moment a setting or trick is configured.
+
+## Captionless / Visual Bug-Report Fallback
+
+When `scripts/fetch_youtube.py` reports `[No transcript or captions were available for this video]` (common on handheld screen-recording bug reports):
+1. Download a compact MP4 to `scratch/` using Node's EJS solver:
+   ```powershell
+   yt-dlp --js-runtimes node --remote-components ejs:github -f "18/best[ext=mp4]/best" -o "scratch/<id>.%(ext)s" "<youtube_url>"
+   ```
+2. Inspect the downloaded video directly with `read_file`, then delete the temporary file in `scratch/` when done.

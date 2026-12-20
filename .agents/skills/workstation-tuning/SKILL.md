@@ -14,3 +14,4 @@ Use the targeted reference file for your task:
   - MaxxAudio/Waves shield watchdog, Dell telemetry service pruning, OneNote/Phone Link/Gaming Services/Edge startup suppression, reversible rollback.
 - **Defender, Drivers, Sleep, DISM, `uv` & LAN Transfers**: [drivers-network-and-dism.md](./references/drivers-network-and-dism.md)
   - Defender developer directory exclusions, Intel/Killer NIC & DriverStore governance, RTC wake timers, `DISM` cleanup, `uv` Python/tool management, `Robocopy /J` LAN transfers.
+  - Windows Update no-auto-reboot policy, `WorkstationTuning_Guard` (4h/Startup drift guard), `WorkstationTuning_WeeklyMaintenance`, Intel DPST guard, and quiet-fan `Balanced` power plan governance.

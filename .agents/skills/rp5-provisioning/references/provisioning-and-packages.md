@@ -62,3 +62,20 @@
 - **DroidDeck (Steam Launcher)**: `com.droiddeck.launcher`
 - **Tracked Native Android Ports (Tier 1)**: `io.github.thatguymcd.dkrr.preview` (DKR-R), `com.fexed.spacecadetpinball`, `org.stjr.srb2`, `org.eukaryot.sonic3air`, `com.apotris.android`, `com.izzy.kart`, `com.starship.android`, `com.perfectdark.port`, `com.dishii.soh`, `com.dishii.mm`, `com.dishii.zelda3`, `com.dishii.banjo` (BanjoRecomp)
 - **Additional Frontends / Tools**: `com.magneticstarlight.beacon` (Beacon), `org.mupen64plusae.v3.fzurita` (Mupen64Plus FZ)
+
+---
+
+## 4. Package Update Parity & Obtainium Sync
+
+1. **Tier 1 — Google Play Store** (`installer=com.android.vending`): Dolphin, DuckStation.
+2. **Tier 2 — Obtainium (`dev.imranr.obtainium`)**:
+   - Add new non-Play-Store APKs to `configs/rp5_master_obtainium.json` and `dmillerzx/Obtainium-Emulation-Pack`.
+   - Force-stop `dev.imranr.obtainium` and push `<pkg>.json` directly to `/sdcard/Android/data/dev.imranr.obtainium/files/app_data/`, then verify `consecutiveFailedChecks == 0` and matching `installedVersion`.
+   - Never run `scripts/sync_obtainium_master.py` with `--force` unless `configs/obtainium_export.json` is freshly exported from the device.
+3. **Tier 3 — Weekly Check Fallback (Last Resort)**:
+   - Apps without trackable Play Store or standalone GitHub/HTML APK feeds (`org.es_de.frontend`, `dev.net64.paperboat`, `com.sunjaycy.goldeneye`, `com.izzyagamer.sm64alo`, `com.unofficial.balatro`, `com.decomp.rsdkv5`, `com.companyname.AM2RWrapper`, `org.godotengine.rockmanx816bitdemakemod`, `com.example.megamanxregenesis`, `eu.pokemmo.client`) are checked weekly and promoted to Obtainium if upstream begins publishing compatible APKs.
+4. **Signing-Key Rotation & Obtainium Parity**:
+   - Pull `/sdcard/Android/data/<pkg>/files/` locally -> `adb uninstall <pkg>` -> `adb install <new.apk>` -> push `files/` back -> update `installedVersion` in Obtainium `app_data/`.
+   - **Official Upstream Signing Over Custom-Icon Repacks**: Prefer official upstream release APKs over custom-icon repacked APKs for Obtainium-tracked apps (e.g., `org.gbarecomp.fftarecomp`) so signing-certificate mismatches do not block automatic Obtainium updates.
+   - **Post-Reinstall Launcher Reconfiguration**: Uninstalling an app to resolve a signing-certificate mismatch wipes internal `SharedPreferences` even when `/sdcard/Android/data/<pkg>/files/` is restored. Always re-launch the reinstalled app and use UI automation (`scripts/android_ui.py`) to re-select its ROM/ISO and launcher options (e.g., FFTA GBA ROM + `Skip this screen on launch`, SSX 3 `.iso` extraction) before sleeping the device.
+   - **Tag-vs-OS `versionName` Mismatch Loops**: When a GitHub release tag has a prefix (e.g., `android-v0.1.13` or `v2.3`) that differs from the APK's `versionName` (`0.1.13` / `2.3`), set `"versionExtractionRegEx": "([0-9]+\\.[0-9]+(?:\\.[0-9]+)?)"` in both `configs/rp5_master_obtainium.json` and `/sdcard/Android/data/dev.imranr.obtainium/files/app_data/<pkg>.json` so Obtainium compares matching version strings.

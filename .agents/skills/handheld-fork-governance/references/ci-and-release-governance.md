@@ -7,6 +7,7 @@
 - Downstream branches must never lag behind upstream bugfixes and engine enhancements (`ahead_by: N, behind_by: 0`).
 - Use fast-forward rebases or clean squashes rather than noisy merge bubbles.
 - Before rebasing a working downstream release onto `upstream/main`, inspect recent `upstream/main` commit messages and feature branches (`git fetch upstream; git log --oneline -n 10 upstream/main`) to verify `upstream/main` is not in a known broken/bring-up state (e.g., boot fault) and check whether upstream already cherry-picked any pending PR commits.
+- **Dry-Run Upstream Merge Triage**: Before merging a distant upstream branch, run `git merge-tree $(git merge-base HEAD upstream/<branch>) HEAD upstream/<branch>` and inspect `git diff --stat HEAD..upstream/<branch>` to spot multi-file conflict churn without dirtying the working tree.
 - **No-Regression Merge & Device-Baseline Guard**: Never replace or downgrade an existing working port on the RP5 during upstream-sync testing without verifying the exact baseline `versionCode`/`versionName`/branch first (so it can be restored identically if upstream regresses). Never ship an upstream sync over downstream performance optimizations (e.g., VSH SPIR-V JIT, pipeline cache, AHB zero-copy, Early-Z/TBDR opts) without verifying FPS and boot/load times on-device.
 
 ### B. Community Standalone Release Obligation
@@ -59,6 +60,12 @@
 - **Host/WSL Test Hygiene**:
   - Pass `OR2_EXE` pointing to the prepared `OR2006C2C.cache` when running decomp runtime tests (`test_native_runtime`, `test_frontend_vehicle_menu`) directly outside CTest.
   - When invoking Windows-checked-out `.sh` test scripts from WSL `bash`, strip CRLF line endings inline (`bash <(sed 's/\r$//' path/to/script.sh)`) and avoid PowerShell `$var` / `$(...)` interpolation inside double-quoted `wsl -e bash -lc "..."` commands.
+- **Windows NDK, JDK & OutRun 2 Gotchas**:
+  - Windows NDK compiler drivers are `.cmd` wrappers (e.g., `aarch64-linux-android28-clang++.cmd`), not `.exe`.
+  - If `gradlew.bat` reports an invalid `JAVA_HOME`, resolve the installed `C:\Program Files\Microsoft\jdk-17*` folder explicitly before invoking Gradle.
+  - Installed Android package ID is `org.outrun2.c2c` (not `com.outrun2decomp.app`).
+  - `android/source/stb_vorbis.h` is a minimal forward header — check `android/source/stb_vorbis.c` for existing symbols (e.g., `stb_vorbis_get_comment`, `stb_vorbis_seek`) before declaring or calling them.
+- **Android Fault-Log Visibility & Shared Latch Triage**: Always route `PcRaceUnmapped` / `std::exception` catch paths to the persistent file/logcat logger (`fault_log(...)`), not only `std::fprintf(stderr, ...)`. When multiple symptoms freeze simultaneously (traffic, missions, HUD counters, Retry/End), check for a shared `latched` flag (e.g., `t.latched` in `race_traffic_runtime.cpp`) before treating stuck UI as a purely cosmetic animation bug.
 
 ---
 
@@ -213,7 +220,7 @@ When publishing a new public `dmillerzx` port or handheld tool repository:
    buy_me_a_coffee: dmillerzx
    ```
 2. **README Cross-Links & Support Footer**: Include a short `## More Android Ports` link to `github.com/dmillerzx` + `Obtainium-Emulation-Pack`, plus a non-aggressive `## Support` footer linking GitHub Sponsors, Ko-fi, and Buy Me a Coffee (run through `.agents/skills/ghost/SKILL.md`).
-3. **GitHub Metadata**: Set discovery topics (`gh repo edit --add-topic ...`) and homepage URL (`https://github.com/dmillerzx/<repo>/releases/latest` for APK ports).
+3. **GitHub Metadata & Fork Features**: Set discovery topics (`gh repo edit --add-topic ...`), homepage URL (`https://github.com/dmillerzx/<repo>/releases/latest` for APK ports), and enable Issues/Discussions on forks (`gh repo edit <owner>/<repo> --enable-issues --enable-discussions`, since GitHub disables both on new forks by default).
 4. **Profile & UI Verification**:
    - Add the port to the table in `dmillerzx/dmillerzx` `README.md`.
    - Remind the user to enable **Settings → Features → Sponsorships** and upload a 1280×640 **Social preview** banner (`usesCustomOpenGraphImage: true` via GraphQL).

@@ -40,6 +40,11 @@ python scripts/android_ui.py --tap-and-dump 500 500
 
 - **Python Import Note**: `AndroidUIAutomator.find_all(...)` invokes `dump_hierarchy()` internally with keyword filters; when scanning an already-dumped XML `root`, use `[UIElement(n) for n in root.iter("node")]`.
 - **PowerShell Multi-Line Execution**: When running custom UI-automation scripts from PowerShell 5.1, write a temporary `.py` script (and run `python -u <script>.py`) rather than inline `python -c "..."` strings containing `|` or nested quotes.
+- **Binary Screenshot Capture in PowerShell 5.1**: Never use `adb exec-out screencap -p > shot.png` — PowerShell 5.1 redirects stdout as UTF-16LE and corrupts the PNG. Capture to device temp storage and pull instead:
+  ```powershell
+  adb -s <SERIAL> shell "screencap -p /data/local/tmp/shot.png"; adb -s <SERIAL> pull /data/local/tmp/shot.png <local_path>
+  ```
+- **Screen Recording Frame Extraction Fallback**: When `read_file` omits video frames from an `.mp4` and `ffmpeg` is unavailable on Windows, sample JPEG frames with Python OpenCV (`cv2.VideoCapture` + `CAP_PROP_POS_MSEC`) into the session `scratch/` folder and inspect them with `read_file`.
 
 ---
 
@@ -78,6 +83,7 @@ Inside containerized environments (DroidDeck, Steam Big Picture, Wine/Proton, Ga
   ```
 * **Start Button Pitfall**: Raw `sendevent /dev/input/event8 1 315` can trigger Android's Recents switcher if the OS launcher/shell intercepts it; prefer `input keyevent 108` (`KEYCODE_BUTTON_START`) when targeting standard Android UIs. However, SDL2/native ports (e.g., `com.blacklabelhq.sotn`) may ignore `input keyevent 108`/`96` on their game surface — when the game activity already has focus, use direct `evdev` injection (`sendevent /dev/input/event8 1 315 1` + `0 0 0` sync) for Start and `1 304` for A/Cross.
 * **Analog Triggers (`ABS_GAS` / `ABS_BRAKE`)**: For racing ports where `RT`/`LT` control throttle/brake (e.g., `OutRun 2006`), inject `sendevent /dev/input/event8 3 9 32767` (gas) and `3 10 32767` (brake), resetting to `0` when done.
+* **Do Not Chase Multi-Stage Gameplay via Blind `sendevent` Loops:** Reserve `sendevent` / `input keyevent` automation for deterministic menus, launcher selection, and first-screen boot sanity checks. Never burn turns driving live 3D levels or racing stages blindly to trigger mid-match bugs (`Stage 2` scripts, mid-combat `.d3dcap` explosions); arm diagnostics/capture and ask the user for a brief human-in-the-loop playtest instead.
 
 ---
 

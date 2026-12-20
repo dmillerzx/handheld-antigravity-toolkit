@@ -77,7 +77,8 @@ if (Test-Path $tasksSnapshotPath) {
         'CCleanerCrashReporting',
         'IntelSURQC-Upgrade-86621605-2a0b-4128-8ffc-15514c247132',
         'IntelSURQC-Upgrade-86621605-2a0b-4128-8ffc-15514c247132-Logon',
-        'USER_ESRV_SVC_QUEENCREEK'
+        'USER_ESRV_SVC_QUEENCREEK',
+        'XblGameSaveTask'
     )
     foreach ($tName in $targetTasks) {
         $tRec = $tasks | Where-Object { $_.TaskName -eq $tName }
@@ -86,6 +87,17 @@ if (Test-Path $tasksSnapshotPath) {
             if (-not $WhatIf) {
                 Enable-ScheduledTask -TaskName $tName -ErrorAction SilentlyContinue | Out-Null
             }
+        }
+    }
+}
+
+$dcPolicy = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection"
+if (Test-Path $dcPolicy) {
+    $prop = Get-ItemProperty -Path $dcPolicy -Name "AllowTelemetry" -ErrorAction SilentlyContinue
+    if ($null -ne $prop) {
+        Write-Host "Removing AllowTelemetry policy override."
+        if (-not $WhatIf) {
+            Remove-ItemProperty -Path $dcPolicy -Name "AllowTelemetry" -ErrorAction SilentlyContinue
         }
     }
 }

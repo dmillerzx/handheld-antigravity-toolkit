@@ -58,6 +58,15 @@ For standalone native Android ports (such as `com.perfectdark.port`), configure 
 - Configured with 60 FPS, 16:9 widescreen, and high-res rendering via `Cannonball.opt`.
 - Eliminates 32-bit PC container overhead for OutRun on RP5.
 
+### F. Golden Sun Recompiled (`io.github.shmargus.gsrecomp`)
+- Bring-your-own-ROM on-device C++ compiler for *Golden Sun: The Broken Seal* and *The Lost Age* (pre-release GitHub channel; set `"includePrereleases": true` in Obtainium).
+- Staged ROMs reside in `/sdcard/Golden Sun Recompiled/ROMs/`.
+- **RP5 Optimal Settings**: `View size: Extra Wide` (`480x320` envelope) + `Aspect ratio: 16:9` (`480x270` -> exact **4x integer scale** on 1920×1080), `Sharp pixels: ON`, `V-Sync: ON`, and uncheck both `Show on-screen buttons` and `Show speed-up button` (`>>`) in **Controls**.
+
+### G. SSX 3 (`com.douglashalse.ssx3`)
+- **PAL Disc Invariant**: Compiled against the **PAL** Original Xbox disc image (`.iso`/`.xiso`); refuses USA (`45410004`, XBE `1847296` bytes) and Japanese discs.
+- **GPU Requirement**: Requires Vulkan 1.3 + `VK_KHR_push_descriptor` (supported by RP5 Adreno 650).
+
 ---
 
 ## 4. LibUltraShip & Torch Decompilation Ports Runbook
@@ -136,7 +145,10 @@ java -jar scratch/tools/apktool.jar d "apks/ports/<port>.apk" -o "scratch/<port>
 ```
 
 ### B. Master Badge Geometry & Mipmap Generation
-1. Design or extract a 1024x1024 circular master image with antialiased transparent padding outside the outer rim (badge diameter ~90% of canvas width).
+1. **Official Artwork Invariant (Never Use AI-Generated Art)**: Always source authentic official game logos/box art rather than AI-generated custom emblems:
+   - Fetch official `Named_Boxarts/` or `Named_Titles/` PNGs from `libretro-thumbnails` on GitHub via `gh api` + `curl.exe` (e.g. `Nintendo_-_Game_Boy_Advance`, `Nintendo_-_Nintendo_64`, `Microsoft_-_Xbox`).
+   - Crop out console spines, banners, and ESRB/rating badges to isolate the official game logo and key artwork.
+   - Sample a matching edge color for `ic_launcher_background` and scale the cropped artwork to ~72–84% inside the 1024×1024 adaptive foreground so nothing clips under circle/squircle masks.
 2. Generate the complete density suite using PIL:
    - `mipmap-mdpi`: 48x48 (standard), 108x108 (adaptive)
    - `mipmap-hdpi`: 72x72 (standard), 162x162 (adaptive)
@@ -281,12 +293,13 @@ adb -s <serial> shell rm /sdcard/screen.png
    - **Never** enable `render_target_path_vulkan=fbo`, `fifo_relaxed`, or `direct_host_resolve` on Adreno 650—they double `VulkanPresenter` paint time (~69.5 ms) and cause 50% frame drops.
 
 ### B. Castlevania: SOTN Ultimate (`src_symphony_recomp` / RecompOne Android)
-1. **ROM Hack Overlay Table Shifts, `No3Aliases.cs` & `scratch/` Cleanup**:
-   - Recompiling PS1 overlays (`SEL.BIN`, `ST0.BIN`, `NO3.BIN`, etc.) for ROM hacks (SOTN Ultimate v1.4) must use the hack's authentic function tables (`config_ultimate/funcmaps/<stage>.json`) rather than vanilla SOTN tables; unmapped shifted addresses (e.g. `0x801C2690` in `SEL.BIN`, or `0x801C8F28`/`0x801CC3F4` in `NO3.BIN`) return silently or trigger `[Dispatcher] Skipping on-demand load` every frame, causing black screens or corrupted VRAM after Dracula.
-   - Bridge cross-stage callers via `Dispatcher.Call` alias files (`SelAliases.cs`, `St0Aliases.cs`, `No3Aliases.cs`, matching shifted named helpers by `(prev_size, size, next_size)` against vanilla `config/funcmaps/*.json`), register dual LBAs (`37113` & `37244` in `Dispatcher.cs`), and enforce base-address collision guards in `Dispatcher.Call`.
+1. **Ultimate v1.5 Disc Requirement, Funcmaps & `RandoPatch` Pruning**:
+   - `SymphonyRecomp-Ultimate-Android` (`v0.14+`) targets **SOTN Ultimate v1.5** and requires a user-supplied, pre-patched **SOTN Ultimate v1.5** `.bin`/`.cue` disc image.
+   - Recompiling PS1 overlays (`DRA.BIN` + 45 stage overlays) must use the hack's de-overlapped `config_ultimate/funcmap/*.json` tables and `config_ultimate/SoTN_Ultimate.json`, with Vanilla `SEL.BIN` signature checks updated (`0x801A78B4` -> `0x801B0214` for `"Inpu"`) and incompatible Vanilla `RandoPatch.`/`Randomizer.` `mode=REPLACE` hooks pruned.
    - **Always delete `scratch/<stage>_out/`** after copying `<stage>.cs` into `generated/`—`RecompOne.SoTN.csproj`'s `**/*.cs` glob otherwise compiles duplicate `Entry` and `SoTN_<stage>` types (`CS0101`/`CS0111`).
-2. **`.NET` Android RID-Specific APK Output Path**:
-   - Building with `-p:RuntimeIdentifier=android-arm64` writes the signed APK to `bin/Release/net10.0-android/android-arm64/*-Signed.apk`. Never use `Get-ChildItem ... -Recurse | Select-Object -First 1` on `bin/Release/net10.0-android`, as it can pick up a stale non-RID APK in the parent folder; always target `<RID>/*-Signed.apk` or sort by `LastWriteTime -Descending`.
+2. **`.NET` Android Universal Publish Output Path**:
+   - Build via `dotnet restore` -> `dotnet clean -c Release` -> `dotnet publish RecompOne.SoTN.Android.csproj -c Release -p:AndroidPackageFormat=apk` (do **not** pass `-r android-arm64`, which strips `n_1onCreate` from `libxamarin-app.so` on multi-RID configs).
+   - Output APK path: `bin/Release/net10.0-android/publish/com.blacklabelhq.sotn-Signed.apk`.
 3. **Native Widescreen & Intro Protection**:
    - Native widescreen (`WidescreenPatch.cs` / `RoomFill.cs`) expands the internal viewport horizontally (switchable via `R3` / `SELECT+START` / `Guide` → Display → Aspect ratio). Default `WidescreenOptions.OriginalAspect` to `false` under `#if ANDROID` and set `"widescreen.original_aspect": false, "widescreen.aspect": 1.7777778` in `settings.json`.
    - Narrow-room and shifted-table edge cases in Prologue (`rno0`) and Castle Entrance (`NO3.BIN`) require `VanillaGuard` bounds checks.

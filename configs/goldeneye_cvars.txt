@@ -1,0 +1,8 @@
+max_fps=30
+window_width=1280
+window_height=720
+postfx_enabled=false
+ge_fps_overlay=true
+native_2x_msaa=false
+anisotropic_override=1
+async_shader_compilation=true

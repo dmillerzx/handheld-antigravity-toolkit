@@ -2,7 +2,7 @@
 name: external-markdown-staging
 description: >-
   Stages sanitized, unindented Markdown directly into the user's Windows clipboard using scripts/stage_clipboard.ps1.
-  Activate whenever the user requests markdown text to copy/paste to GitHub issues, PR comments, Discord, forums, or bug trackers.
+  Activate whenever the user requests markdown text to copy/paste to any external web form (GitHub issues, PR comments, Sponsors/profile bios, Discord, forums, or bug trackers).
 ---
 
 # External Markdown Staging Skill
@@ -23,7 +23,7 @@ In GitHub Flavored Markdown (GFM) and CommonMark, any line with **4 leading spac
    ```powershell
    .\scripts\stage_clipboard.ps1 -Text "### Header`r`n* Item"
    ```
-3. **Notify the User**: Inform the user that the text is active in their Windows clipboard and ready to paste with `Ctrl+V`. Provide the clickable file path link as a fallback.
+3. **Clean up temporary scratch files** (if created in `scratch/`) after staging, then **notify the user** on the very first response that the flush-left Markdown is already in their Windows clipboard (`Ctrl+V`)—do not wait for a failed chat copy-paste first.
 
 ---
 
