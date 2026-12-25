@@ -106,6 +106,8 @@ When implementing or porting force feedback or tactile rumble to Android handhel
 4. **Android 12–15 (`targetSdk 36`) Manifest & Device-Motor Fallback**:
    - Declare `<uses-permission android:name="android.permission.VIBRATE" />` in `AndroidManifest.xml` (omitting it silently drops or throws on `Vibrator.vibrate` under modern `targetSdk`).
    - Stock SDL2 `SDLControllerManager.java` polls only deprecated `InputDevice.getVibrator()` / `VIBRATOR_SERVICE` (no Android 12+ API 31 `VibratorManager`), and frontends such as `RecompFrontend` (`input_state.cpp`) permanently latch `rumble_failed = true` when `SDL_JoystickRumble` fails on built-in handheld gamepads that expose no controller vibrator. Always provide an explicit `VibratorManager` / `VIBRATOR_SERVICE` device-motor fallback bridge alongside SDL gamepad rumble.
+   - Strip stock SDL2's `Log.d("SDL", "Rtest: Vibe ...")` logcat spam in `SDLHapticHandler_API26.run()` and wrap `vibrate()`/`cancel()` in `try/catch (Exception)` so OEM vibrator HAL quirks never throw uncaught JNI exceptions.
+   - In 60 Hz rumble update loops (`recompinput::update_rumble`), drive `"VIBRATOR_SERVICE"` via `SDL_HapticRumblePlay` only when no external controller succeeded via `SDL_JoystickRumble` (preventing double-vibration on BT/USB gamepads), throttle updates to significant strength deltas or `>= 120 ms` intervals with a bounded `250 ms` pulse duration, and stop on `0` transitions + `onPause()`/`onDestroy()` `stopAllHaptics()`.
 
 ---
 
