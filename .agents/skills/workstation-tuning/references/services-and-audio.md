@@ -34,8 +34,8 @@ Set-ScheduledTask -TaskName 'EqualizerAPOUpdateChecker' -Trigger $trigger | Out-
 
 ## 2. Dell Precision 5560 Service Boundary & Memory Reclamation
 
-### The Boundary Law
-- **PRESERVE**: `DPMService` (Dell Peripheral Manager / `DDPM.Subagent`). Handles external Dell monitor input presets, USB-C hub switching, and mouse/keyboard settings. Never stop or disable this service.
+### The Boundary Law (Updated 2026-12-24: Headless Dock-Only Mode)
+- **Headless Mode**: `L-PREC5560-00DM` now runs headless on the dock Ethernet (no external monitors, speakers, DAC, or USB peripherals attached). `DPMService`, `DDPMNetworkKVMService`, and `OptionsPlusUpdaterService` are set to `Manual` (stopped) and `EqualizerAPOUpdateChecker` is `Disabled` (reversible — re-enable if peripherals/DAC return). `MaxxAudioShield_AntiDistortion` remains active to prevent Waves bloat.
 - **PRUNE**: `DellTechHub` and `DellClientManagementService`. Spawns up to 7 child telemetry subagents (`Dell.TechHub.Instrumentation.SubAgent`, `Dell.CoreServices.Client`, `Dell.TechHub.Analytics.SubAgent`, etc.) consuming **~1.3 GB of physical RAM**.
 
 ### Execution Command:
