@@ -16,6 +16,7 @@
 - Standardize on exactly ONE canonical release asset per architecture (e.g., `DKR-R-<version>-Android-arm64.apk` and its `.sha256`). Never upload redundant duplicate `-preview.apk` aliases, ensuring Obtainium and end users have zero ambiguity or modal prompts.
 - Enforce a **single release publisher** per repository: never combine local `gh release create` uploads with a CI `softprops/action-gh-release` step triggered on `tags: [ 'v*' ]`. Otherwise CI appends a second generic `app-release.apk` signed with a different keystore, confusing users and breaking in-place upgrades. Either disable CI release-publishing steps when publishing locally, or let CI be the sole publisher using the canonical `<app>-<version>.apk` filename and consistent signing secrets.
 - Attach verified SHA-256 checksums and controller mapping instructions in the release notes.
+- **Pre-Upload `.sha256` Parity Check**: Before running `gh release create`, recompute the APK's SHA-256 (e.g., via Python `hashlib.sha256` when `Get-FileHash` is unavailable in PowerShell) and compare against `<apk>.sha256`. Always regenerate the `.sha256` file if the APK was rebuilt after the prior release so a stale hash is never uploaded.
 - **Post-Tag Merged PR Attribution**: Before finalizing release communication or closing out an audit, compare `gh pr list --state merged` timestamps against the latest release tag timestamp (`gh release view <tag> --json publishedAt`). If a community PR merged *after* the latest release was tagged, do **not** retroactively add it to the already-shipped release notes (the binary does not contain it). Instead:
   1. Add an `## [Unreleased]` entry at the top of `CHANGELOG.md` linking the PR and crediting `@author`.
   2. Post a short PR comment confirming it merged after `<last-tag>`, is live on `<branch>`, and will ship with full credit in `<next-tag>`.
@@ -93,6 +94,10 @@
 - **PowerShell 5.1 `gh --jq` & Tag-Clobber Resilience**:
   - In Windows PowerShell 5.1, complex `gh ... --jq` expressions containing escaped `\n` or unquoted nested quotes/pipes can fail parsing or split arguments. Prefer `@tsv` with simple field lists (no `\n` escapes), or pipe plain `gh ... --json ...` output to `python` when formatting multi-field tables.
   - If `git fetch --all --tags <remote>` aborts with `[rejected] <tag> (would clobber existing tag)`, do not retry `--tags`. Inspect upstream directly via `git fetch --force <remote>` (without `--tags`), `gh api repos/<owner>/<repo>/compare/<base>...<branch>`, and `gh release view <tag> -R <owner>/<repo>` to check whether commits are already merged.
+- **Submodule Fork Replay (`git commit-tree`) & Dedicated Release Branches**: When a submodule fork hosts release branches alongside a different upstream `main` (e.g., `dmillerzx/xboxrecomp` `rp5-v0.1.x` vs. `main`) or local cherry-picks carry a private committer email and dirty nested `third_party/*` submodules:
+  1. Replay commits onto the noreply base branch with `git commit-tree` (leaving working-tree submodules untouched), setting `GIT_COMMITTER_EMAIL=15316948+dmillerzx@users.noreply.github.com` while preserving original upstream authors and trees.
+  2. Assert exact base and tip `^{tree}` parity (quote `'REF^{tree}'` in PowerShell 5.1 so `{tree}` is not parsed as a ScriptBlock) and verify zero private emails remain in `git log`.
+  3. Push only to the dedicated release branch (never `main`), then update the parent repository's submodule gitlink to the pushed noreply SHA so `git clone --recursive` resolves cleanly.
 
 ---
 

@@ -154,3 +154,8 @@ Target workstation: `L-PREC5560-00DM` (Dell Precision 5560, Win 11 Pro, `Realtek
    - **Windows Hello-only (`DevicePasswordLessBuildVersion = 2`):** Test RDP password sign-in before disconnecting displays.
    - **VPN:** Verify OpenVPN remains split-tunneled so `192.168.1.x` LAN traffic is not captured.
    - **BIOS (manual):** Keep battery mode on **Primarily AC Use** (or 50–80% cap) and enable **Wake on AC**.
+5. **RDP Typing Lag / Pre-Reboot dGPU Verification**:
+   - Before attributing RDP typing lag to `bEnumerateHWBeforeSW = 0` or the quiet-fan CPU cap, run live checks (do not rely on registry values alone):
+     - Confirm LAN RTT with `Test-Connection <CLIENT_IP> -Count 3` (expect `0 ms` on wired 2.5GbE).
+     - Run `nvidia-smi` to verify the dGPU is actually asleep (`0 MiB`). Until a reboot after flipping `bEnumerateHWBeforeSW = 0`, existing sessions can leave `dwm.exe`, `WindowsTerminal.exe`, and shell processes pinned to the RTX A2000 at `P0` (~`16 W` / `60°C`).
+   - If typing still feels sluggish *after* reboot with the dGPU idle, pin `WindowsTerminal.exe` to **Power saving (Intel UHD Graphics)** in Windows Graphics Settings before considering reverting `bEnumerateHWBeforeSW` to `1`.
