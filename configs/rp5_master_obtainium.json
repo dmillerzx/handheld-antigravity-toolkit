@@ -388,8 +388,8 @@
       "url": "https://github.com/dmillerzx/BanjoRecomp-Android",
       "author": "dmillerzx",
       "name": "Banjo-Kazooie Recompiled (Banjo Recomp)",
-      "installedVersion": "android-v0.1.9",
-      "latestVersion": "android-v0.1.9",
+      "installedVersion": "android-v0.1.10",
+      "latestVersion": "android-v0.1.10",
       "preferredApkIndex": 0,
       "additionalSettings": "{\"includePrereleases\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"verifyLatestTag\":false,\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"releaseTitleAsVersion\":false,\"trackOnly\":false,\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":true,\"releaseDateAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"BanjoRecompiled-.*\\\\.apk$\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"minimumUpdateAgeDays\":\"\",\"appName\":\"Banjo-Kazooie Recompiled\",\"appAuthor\":\"dmillerzx\",\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"allowedSigningCertHashes\":\"\",\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"about\":\"Banjo-Kazooie Recompiled (Android Handheld Port)\",\"refreshBeforeDownload\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"GHReqPrefix\":\"\"}",
       "categories": [
@@ -397,7 +397,7 @@
       ],
       "allowIdChange": false,
       "overrideSource": "GitHub",
-      "apkUrls": "[[\"BanjoRecompiled-v0.1.9-Android-ARM64.apk\", \"https://github.com/dmillerzx/BanjoRecomp-Android/releases/download/android-v0.1.9/BanjoRecompiled-v0.1.9-Android-ARM64.apk\"]]"
+      "apkUrls": "[[\"BanjoRecompiled-v0.1.10-Android-ARM64.apk\", \"https://github.com/dmillerzx/BanjoRecomp-Android/releases/download/android-v0.1.10/BanjoRecompiled-v0.1.10-Android-ARM64.apk\"]]"
     },
     {
       "id": "com.deivid22srk.dk64recomp",
@@ -558,9 +558,9 @@
       "url": "https://github.com/dmillerzx/SSX3RecompAndroid",
       "author": "dmillerzx",
       "name": "SSX 3",
-      "installedVersion": "0.2.7",
-      "latestVersion": "0.2.7",
-      "apkUrls": "[[\"ssx3-android-0.2.7.apk\", \"https://github.com/dmillerzx/SSX3RecompAndroid/releases/download/android-v0.2.7/ssx3-android-0.2.7.apk\"]]",
+      "installedVersion": "0.2.9",
+      "latestVersion": "0.2.9",
+      "apkUrls": "[[\"ssx3-android-0.2.9.apk\", \"https://github.com/dmillerzx/SSX3RecompAndroid/releases/download/android-v0.2.9/ssx3-android-0.2.9.apk\"]]",
       "preferredApkIndex": 0,
       "additionalSettings": "{\"includePrereleases\": false, \"fallbackToOlderReleases\": true, \"apkFilterRegEx\": \"ssx3-android-.*\\\\.apk$\", \"versionDetection\": true, \"versionExtractionRegEx\": \"([0-9]+\\\\.[0-9]+\\\\.[0-9]+)\", \"appName\": \"SSX 3\", \"appAuthor\": \"dmillerzx\", \"about\": \"SSX 3 (Original Xbox PAL) Native Static Recompilation\"}",
       "categories": [
