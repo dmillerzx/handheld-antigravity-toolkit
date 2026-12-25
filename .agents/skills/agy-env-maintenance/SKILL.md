@@ -6,8 +6,8 @@ description: Antigravity CLI (agy) and workspace efficiency runbook. Covers scri
 # Antigravity CLI & Workspace Maintenance
 
 ## Health Check & Cache Pruning
-- Run `python scripts/check_agy_health.py` (or `--json`) for a zero-token audit of `agy` version, conversation/brain cache sizes, oversized `brain/*/scratch/` directories (`> 500 MB`), `AGENTS.md` / `SKILL.md` budgets, hook lint status, and Windows Defender exclusion drift (`\startup`, `\downloads`, `\temp`, `amtlib.dll`, `sppextcomobjhook.dll`).
-- Weekly scheduled task `AntigravityEnv_WeeklyHealthCheck` (Sundays 03:15 AM) writes output to `docs/review/agy_health_latest.txt`.
+- Run `python scripts/check_agy_health.py` (or `--json`) for a zero-token audit of `agy` version, conversation/brain cache sizes, oversized `brain/*/scratch/` (`> 500 MB`), workspace `scratch/` (`<= 200 MB`), root straggler files (`.bmp`, `.png`, `.sav`, `.log`, `.tmp`), `AGENTS.md` / `SKILL.md` budgets, hook lint status, and Windows Defender exclusion drift (`\startup`, `\downloads`, `\temp`, `amtlib.dll`, `sppextcomobjhook.dll`).
+- Weekly scheduled task `AntigravityEnv_WeeklyHealthCheck` (Sundays 03:15 AM) runs read-only and writes BOM-free UTF-8 output to `docs/review/agy_health_latest.txt` (does not auto-prune).
 - To prune old sessions safely: `agy conversations clean --dry-run --keep-recent 25` (then `--yes`), then immediately re-run `python scripts/check_agy_health.py` and remove any newly orphaned UUID directories in `~/.gemini/antigravity-cli/brain/` whose IDs are absent from `conversations/`.
 - Check for oversized `brain/<id>/scratch/` directories (including sparse capture dirs) and `$env:TEMP\ts_matrix_*` test artifacts from idle/completed sessions and remove them once no process holds them.
 
