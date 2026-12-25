@@ -60,6 +60,10 @@ bool draw() override {
 6. **Full `.bss` Table Extents & Cross-Runtime `call(0x...)` Service Parity**:
    - Never size hand-mapped guest `.bss` arrays (`Cells[]` in `native_race_requests_map()`) to small placeholder extents (e.g., `0x1a0` holding only 8 records when dense retail scripts spawn 137–250 entries up to the next adjacent symbol); map the full `.bss` extent up to the neighboring symbol and clamp writer loops strictly to capacity.
    - When fixing runtime latches (`TrafficUnported` / `t.latched`), audit every `call(0x...)` across the module's translated source files against its active `Run::operator()` dispatcher and `bulk_pure_callees()` so shared helpers already ported in a sibling runtime (e.g., `0x43f370u` in `race_ghosts_runtime.cpp` omitted from `race_traffic_runtime.cpp`) cannot silently wedge rare mission types.
+7. **Split Guest Global Synchronization**:
+   - When a single PC global is mirrored across multiple host structs (e.g., `0x836374` split between `start_mode.selection_active_836374` and `mission.manager.selection_836374`), update every mirror at all frontend transition sites and sync them immediately before the consuming tick (`mission_manager_control_496a30`) so a stale zeroed copy cannot silently skip mission/AI loops.
+8. **Balanced Display Push/Pop & Unconditional Matrix Unwind**:
+   - In display callbacks that push matrix, LOD, or render-queue modes (`409F30` / `4044A0` / `4052B0`), never early-`return` past the matching pop/flush calls (`4052C0` / `4044C0` / `40A010`)—use `continue`/`break` so state always balances—and unconditionally unwind `while (matrices.depth > depth) pc_matrix_pop(matrices);` after display dispatch (not only inside error paths).
 
 ---
 
@@ -254,7 +258,7 @@ When implementing or porting force feedback or tactile rumble to Android handhel
    - Handle `SDL_QUIT` and `SDL_APP_TERMINATING` inside the main event loop **and** inside any `g_android_paused` wait loop so `mSDLThread` exits cleanly instead of deadlocking `SDLActivity.onDestroy()`'s `mSDLThread.join()` on the Android UI thread.
    - Pause the SDL audio device (`SDL_PauseAudioDevice(..., 1)`) immediately on `SDL_APP_WILLENTERBACKGROUND` / `SDL_QUIT` and make `AudioOutput::submit()` a no-op returning `true` while paused so the audio queue never overflows (`PS5 audio queue stalled`) or plays in the background after quit.
 2. **Read-Only Game Root Fallback (`options.ini` & `SaveGame`)**:
-   - Probe writability of `retail_root` at startup; if read-only (e.g., MicroSD or SAF-only folders without All Files Access), store `options.ini` and `SaveGame` in `SDL_AndroidGetExternalStoragePath()` (`ext_dir`) while keeping `texture_packs_set_launch_folder(retail_root)` so `hd_pack` settings persist across boots without breaking `packs/` or `textures/` discovery.
+   - Probe writability of `retail_root` at startup; if read-only (e.g., MicroSD or SAF-only folders without All Files Access), store `options.ini` and `SaveGame` in `SDL_AndroidGetExternalStoragePath()` (`ext_dir`) and pass `has_root_packs ? retail_root : ext_dir` to `texture_packs_set_launch_folder(...)` so manual `retail_root/packs` still load while in-app downloaded packs under `ext_dir/packs` are immediately discoverable.
 
 ---
 
@@ -285,3 +289,12 @@ When implementing or porting force feedback or tactile rumble to Android handhel
 4. **Fork README, `FUNDING.yml` & Directory Badge Standard**:
    - Include `.github/FUNDING.yml` (`github`, `ko_fi`, `buy_me_a_coffee`) and a single `Sponsor` badge (avoid per-platform sponsor badge clutter).
    - Standardize fork `README.md` headers with clickable Obtainium one-click import (`https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/...`), `Verified: Retroid Pocket 5`, `License`, `Game Data: BYOD Required`, and verified live `DroidPorts`/`PlayPorted` directory badges (only add directory URLs after confirming they resolve and link to the fork).
+
+---
+
+## 25. Android Background-Thread JNI `HttpURLConnection` Pattern
+
+When wiring a C++ background-thread HTTP/HTTPS callback (e.g., `pack_download_set_http`) on Android without adding native `libcurl`/TLS dependencies:
+1. **Main-Thread Class & Method Caching**: Resolve `JavaVM*`, `NewGlobalRef(cls)` for the app Activity class, and `jmethodID` once on the **SDL main thread** during init. Calling `env->FindClass(...)` from a newly spawned `std::thread` uses the system classloader and fails to find app classes.
+2. **RAII Thread Attach/Detach**: In the worker callback, check `g_jvm->GetEnv(...)`; if `JNI_EDETACHED`, call `AttachCurrentThread` and detach automatically on scope exit.
+3. **Manual Redirect Loop & Accurate `Content-Length`**: Set `conn.setInstanceFollowRedirects(false)` and chase `301/302/303/307/308` manually (up to 10 hops, resolving relative `Location` via `new URL(url, loc)`) because Java's `HttpURLConnection` refuses automatic `HTTP <-> HTTPS` redirects. Set `Accept-Encoding: identity` so `getContentLengthLong()` reflects uncompressed bytes for progress indicators, and stream fixed 64 KiB chunks back via a `nativeHttpChunk(long ctx, byte[] data, int len, long total)` callback.
