@@ -18,6 +18,8 @@ UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]
 AGENTS_BUDGET_BYTES = 8192
 SKILL_WARN_BYTES = 3072
 SCRATCH_WARN_MB = 500.0
+WORKSPACE_SCRATCH_WARN_MB = 200.0
+ROOT_STRAGGLER_EXTS = {".bmp", ".png", ".sav", ".log", ".tmp"}
 DEFENDER_FLAG_SUBSTRINGS = (
     "\\startup",
     "\\downloads",
@@ -108,6 +110,13 @@ def collect_report(repo_root: Path) -> dict:
     git_rc, git_out = _run_cmd(["git", "status", "--short"], cwd=repo_root)
     git_dirty = len(git_out.splitlines()) if git_rc == 0 and git_out else 0
 
+    ws_scratch_dir = repo_root / "scratch"
+    ws_scratch_mb = round(_dir_size_bytes(ws_scratch_dir) / (1024 * 1024), 2) if ws_scratch_dir.is_dir() else 0.0
+    root_stragglers = sorted(
+        p.name for p in repo_root.iterdir()
+        if p.is_file() and p.suffix.lower() in ROOT_STRAGGLER_EXTS
+    )
+
     def_rc, def_out = _run_cmd(
         ["powershell", "-NoProfile", "-Command", "(Get-MpPreference).ExclusionPath -join \"`n\""],
         timeout=10,
@@ -136,6 +145,8 @@ def collect_report(repo_root: Path) -> dict:
         "skills": {"count": skill_count, "oversized": oversized_skills},
         "hooks_ruff_ok": ruff_rc == 0,
         "hooks_ruff_output": ruff_out,
+        "workspace_scratch": {"mb": ws_scratch_mb, "over_budget": ws_scratch_mb > WORKSPACE_SCRATCH_WARN_MB},
+        "root_stragglers": root_stragglers,
         "git_dirty_count": git_dirty,
         "flagged_defender_exclusions": flagged_exclusions,
     }
@@ -167,6 +178,10 @@ def main() -> int:
     oversized = ", ".join(f"{s['skill']} ({s['bytes']} B)" for s in report["skills"]["oversized"]) or "none"
     print(f"Skills ({report['skills']['count']})         : >{SKILL_WARN_BYTES} B -> {oversized}")
     print(f"Hooks ruff check     : {'PASS' if report['hooks_ruff_ok'] else 'FAIL'} ({report['hooks_ruff_output']})")
+    ws_scratch = report["workspace_scratch"]
+    print(f"Workspace scratch    : {ws_scratch['mb']} MB (budget <= {int(WORKSPACE_SCRATCH_WARN_MB)} MB: {'OVER' if ws_scratch['over_budget'] else 'OK'})")
+    stragglers = ", ".join(report["root_stragglers"]) or "none"
+    print(f"Root stragglers      : {stragglers}")
     flagged = ", ".join(report["flagged_defender_exclusions"]) or "none"
     print(f"Defender drift flags : {flagged}")
     print(f"Git dirty entries    : {report['git_dirty_count']}")
