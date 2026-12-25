@@ -40,11 +40,15 @@ python scripts/android_ui.py --tap-and-dump 500 500
 
 - **Python Import Note**: `AndroidUIAutomator.find_all(...)` invokes `dump_hierarchy()` internally with keyword filters; when scanning an already-dumped XML `root`, use `[UIElement(n) for n in root.iter("node")]`.
 - **PowerShell Multi-Line Execution**: When running custom UI-automation scripts from PowerShell 5.1, write a temporary `.py` script (and run `python -u <script>.py`) rather than inline `python -c "..."` strings containing `|` or nested quotes.
+- **PowerShell `adb shell` Quoting**: Avoid multiline PowerShell here-strings containing `$(...)` or nested double quotes passed directly to `adb shell` (causes `syntax error: unexpected '('` or `no closing quote` in Android `sh`). Use simple single-quoted one-liners chained with `;` in PowerShell instead.
 - **Binary Screenshot Capture in PowerShell 5.1**: Never use `adb exec-out screencap -p > shot.png` — PowerShell 5.1 redirects stdout as UTF-16LE and corrupts the PNG. Capture to device temp storage and pull instead:
   ```powershell
   adb -s <SERIAL> shell "screencap -p /data/local/tmp/shot.png"; adb -s <SERIAL> pull /data/local/tmp/shot.png <local_path>
   ```
-- **Screen Recording Frame Extraction Fallback**: When `read_file` omits video frames from an `.mp4` and `ffmpeg` is unavailable on Windows, sample JPEG frames with Python OpenCV (`cv2.VideoCapture` + `CAP_PROP_POS_MSEC`) into the session `scratch/` folder and inspect them with `read_file`.
+- **Screen Recording Frame Extraction Fallback (Windows-Safe Pull + Contact Sheet & FPS Strip)**:
+  - **Colon-free pull path**: RP5 screen recordings in `/sdcard/Movies/` include colons (`HH:MM:SS.mp4`), which fail on Windows NTFS. Always pull each clip to an explicit colon-free filename (e.g., `clip_163951.mp4`) inside the session `scratch/` folder.
+  - **OpenCV + PIL triage** (when `read_file` reports `[video ...; omitted: unavailable]` and `ffmpeg`/`ffprobe` are absent): extract (1) a 4×4 full-frame **contact sheet** with timestamp labels (scenes, particles, respawns, skyboxes, seams) and (2) a **0.5s zoomed top-left FPS overlay strip** (top `8%` height × left `35%` width) to pinpoint transient dips to the half-second, then inspect both PNGs with `read_file`.
+  - **Retroid Sidebar False Positive**: A thin ~1px vertical white line along the far-right edge of full-screen RP5 screenshots is the Retroid Floating Icon handle, not a rendering seam.
 
 ---
 
@@ -81,9 +85,11 @@ Inside containerized environments (DroidDeck, Steam Big Picture, Wine/Proton, Ga
   ```bash
   sendevent /dev/input/event8 3 1 25000; sendevent /dev/input/event8 0 0 0; sleep 0.25; sendevent /dev/input/event8 3 1 0; sendevent /dev/input/event8 0 0 0
   ```
+* **Right Stick Axes (`/dev/input/event8`)**: RP5 maps Right Stick X to `ABS_Z` (`3 2`, `-32767..32767`) and Right Stick Y to `ABS_RZ` (`3 5`, `-32767..32767`) — **not** `ABS_RX`/`ABS_RY` (`3 3`/`3 4`). Always confirm with `getevent -p /dev/input/event8` if unsure.
 * **Start Button Pitfall**: Raw `sendevent /dev/input/event8 1 315` can trigger Android's Recents switcher if the OS launcher/shell intercepts it; prefer `input keyevent 108` (`KEYCODE_BUTTON_START`) when targeting standard Android UIs. However, SDL2/native ports (e.g., `com.blacklabelhq.sotn`) may ignore `input keyevent 108`/`96` on their game surface — when the game activity already has focus, use direct `evdev` injection (`sendevent /dev/input/event8 1 315 1` + `0 0 0` sync) for Start and `1 304` for A/Cross.
 * **Analog Triggers (`ABS_GAS` / `ABS_BRAKE`)**: For racing ports where `RT`/`LT` control throttle/brake (e.g., `OutRun 2006`), inject `sendevent /dev/input/event8 3 9 32767` (gas) and `3 10 32767` (brake), resetting to `0` when done.
 * **Do Not Chase Multi-Stage Gameplay via Blind `sendevent` Loops:** Reserve `sendevent` / `input keyevent` automation for deterministic menus, launcher selection, and first-screen boot sanity checks. Never burn turns driving live 3D levels or racing stages blindly to trigger mid-match bugs (`Stage 2` scripts, mid-combat `.d3dcap` explosions); arm diagnostics/capture and ask the user for a brief human-in-the-loop playtest instead.
+* **Stop After 2 Failed `sendevent` / Capture Attempts:** If a menu tap does not advance the screen (verified via `screencap`) or randomized level spawns keep placing the player indoors/off-target after **2 attempts**, stop immediately. Do not launch a 3rd cold-boot `.d3dcap` or camera-sweep loop — inspect existing captures/logs or ask the user to position the game.
 
 ---
 
@@ -121,6 +127,7 @@ Flutter-based Android applications (such as Obtainium `dev.imranr.obtainium`) re
   1. Update `configs/rp5_master_obtainium.json`, force-stop `dev.imranr.obtainium`, and push `<packageId>.json` to `/sdcard/Android/data/dev.imranr.obtainium/files/app_data/`.
   2. Wake the display (`input keyevent 224`), launch Obtainium (`monkey -p dev.imranr.obtainium -c android.intent.category.LAUNCHER 1`), and swipe down (`input swipe 500 300 500 900 300`) to trigger GitHub release resolution in the UI.
   3. Verify `latestVersion`, `apkUrls`, and `consecutiveFailedChecks: 0` in the on-device JSON, then put the OLED display back to sleep (`mWakefulness=Dozing`).
+  4. **Post-Reinstall Parity & BOM-Free UTF-8 (PS 5.1):** After uninstalling/reinstalling for a signing-cert mismatch, Obtainium retains `"installedVersion": null` even when `latestVersion` matches. Force-stop Obtainium, patch `installedVersion` locally, and write **BOM-free** UTF-8 via `[System.IO.File]::WriteAllText($path, $raw.TrimStart([char]0xFEFF), (New-Object System.Text.UTF8Encoding($false)))` (never `Set-Content -Encoding UTF8` in PowerShell 5.1, which prepends a BOM that can break Dart/Flutter JSON parsing). Verify fields by piping `adb shell "cat ..."` into local `python -c "import sys,json; d=json.loads(sys.stdin.read()); print({k:d.get(k) for k in ['id','url','installedVersion','latestVersion','consecutiveFailedChecks']})"` rather than escaped `grep -o` regexes inside `adb shell`.
 
 ### B. DocumentsUI (SAF) MediaStore Indexing Gate
 When automating import/export operations that launch the Android Storage Access Framework picker (`com.google.android.documentsui`):
@@ -218,7 +225,7 @@ Static `screencap` checks miss transient graphical issues such as FMV corruption
    adb -s <serial> shell "screenrecord --time-limit 15 /sdcard/qa_clip.mp4"
    adb -s <serial> pull /sdcard/qa_clip.mp4 <scratch_dir>\qa_clip.mp4
    ```
-2. **Inspect Video Directly**: Read the pulled `.mp4` with `read_file` to verify FMVs, fades, widescreen edges, and camera transitions in motion before declaring visual QA complete.
+2. **Inspect Video (or Contact-Sheet Fallback)**: Read the pulled `.mp4` with `read_file` to verify FMVs, fades, widescreen edges, and camera transitions in motion. If `read_file` returns `omitted: unavailable`, fall back to the OpenCV/PIL contact sheet + 0.5s FPS-strip workflow in §2.
 3. **Cleanup**: Delete `/sdcard/*.mp4` and verify `mWakefulness=Dozing` (`mHoldingDisplaySuspendBlocker=false`) before concluding.
 
 ---
@@ -245,6 +252,9 @@ Static `screencap` checks miss transient graphical issues such as FMV corruption
      ```
 2. **Verify Active Gameplay State (`mode=16`), Not Menus**:
    - Never report gameplay FPS or input verification from menu or car-select logs. Confirm `mode=16` in `outrun2006.log`, run a sustained live-input drive (e.g., 60s via `python -u` script rather than inline quoted `adb shell` strings), and inspect pulled screenshots before concluding.
+3. **PowerShell 5.1 SHA-256 & `apksigner` Paths:**
+   - If `Get-FileHash` is unavailable in the PowerShell 5.1 session, verify release APK digests with `certutil -hashfile <apk_path> SHA256`.
+   - Check `C:\Android\Sdk\build-tools` (not only `$env:LOCALAPPDATA\Android\Sdk\build-tools`) when locating `apksigner.bat` to inspect APK signing certificates.
 
 ---
 
@@ -256,6 +266,8 @@ Static `screencap` checks miss transient graphical issues such as FMV corruption
 2. **Clearing Stale DroidDeck (`com.droiddeck.launcher`) Library Entries**:
    - DroidDeck caches game entries and Proton/Steam data (~12 GB) in `/data/user/0/com.droiddeck.launcher/` even after game files are removed from `/storage/<SD_ID>/Games/Steam/steamapps/common/`.
    - Back up `/sdcard/Android/data/com.droiddeck.launcher/files/` (`config.json`, `settings.json`, `driver-setup.txt`) before running `pm clear com.droiddeck.launcher`, then restore those files and remove the temporary backup.
+3. **Unviewed Recording / Screenshot Purge Guardrail**:
+   - Before purging "all but the most recent" recordings or screenshots, list timestamps first (`ls -lht /sdcard/Movies/ /sdcard/Pictures/Screenshots/`) and keep any brand-new clips from the current session that have **not** yet been inspected. Report counts, sizes, and kept filenames before deleting.
 
 
 

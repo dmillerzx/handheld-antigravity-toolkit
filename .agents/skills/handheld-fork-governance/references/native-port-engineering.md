@@ -57,6 +57,9 @@ bool draw() override {
 4. **ChrSet Table Slots vs Model Asset IDs**: Distinguish between character definition slot indices (e.g. slots `0..12`) and raw model asset resource IDs (e.g. `197..199`). Passing asset IDs to slot lookup tables causes out-of-bounds reads and infinite asset initialization hangs.
 5. **Adjacent Static Struct Extent Clamping Across All Runtime Contexts**:
    - When host wrapper arrays pad or oversize an original PC static struct whose neighbors immediately follow in guest memory (e.g., `camera_79fe10` at `0x79fe10` with PC extent `0x3d0` bytes immediately followed by `ROB01..ROB08` works at `0x7a01e0`), clamp the preceding buffer strictly to its PC extent (`WorkBase - 0x79fe10 = 0x3d0`) and map every adjacent struct (`PcRaceRobotState::WorkBase`) consistently across **all** module runtimes (`race_robots_runtime`, `race_traffic_runtime`, `race_end_runtime`), not just the primary gameplay runtime. Otherwise, tail writes into the next struct silently corrupt the padded buffer or fault past the end (e.g., `mode 24` ending `id == 6` faulting at `0x7a0274`).
+6. **Full `.bss` Table Extents & Cross-Runtime `call(0x...)` Service Parity**:
+   - Never size hand-mapped guest `.bss` arrays (`Cells[]` in `native_race_requests_map()`) to small placeholder extents (e.g., `0x1a0` holding only 8 records when dense retail scripts spawn 137–250 entries up to the next adjacent symbol); map the full `.bss` extent up to the neighboring symbol and clamp writer loops strictly to capacity.
+   - When fixing runtime latches (`TrafficUnported` / `t.latched`), audit every `call(0x...)` across the module's translated source files against its active `Run::operator()` dispatcher and `bulk_pure_callees()` so shared helpers already ported in a sibling runtime (e.g., `0x43f370u` in `race_ghosts_runtime.cpp` omitted from `race_traffic_runtime.cpp`) cannot silently wedge rare mission types.
 
 ---
 

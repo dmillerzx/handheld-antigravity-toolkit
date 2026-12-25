@@ -16,6 +16,9 @@
 - Standardize on exactly ONE canonical release asset per architecture (e.g., `DKR-R-<version>-Android-arm64.apk` and its `.sha256`). Never upload redundant duplicate `-preview.apk` aliases, ensuring Obtainium and end users have zero ambiguity or modal prompts.
 - Enforce a **single release publisher** per repository: never combine local `gh release create` uploads with a CI `softprops/action-gh-release` step triggered on `tags: [ 'v*' ]`. Otherwise CI appends a second generic `app-release.apk` signed with a different keystore, confusing users and breaking in-place upgrades. Either disable CI release-publishing steps when publishing locally, or let CI be the sole publisher using the canonical `<app>-<version>.apk` filename and consistent signing secrets.
 - Attach verified SHA-256 checksums and controller mapping instructions in the release notes.
+- **Post-Tag Merged PR Attribution**: Before finalizing release communication or closing out an audit, compare `gh pr list --state merged` timestamps against the latest release tag timestamp (`gh release view <tag> --json publishedAt`). If a community PR merged *after* the latest release was tagged, do **not** retroactively add it to the already-shipped release notes (the binary does not contain it). Instead:
+  1. Add an `## [Unreleased]` entry at the top of `CHANGELOG.md` linking the PR and crediting `@author`.
+  2. Post a short PR comment confirming it merged after `<last-tag>`, is live on `<branch>`, and will ship with full credit in `<next-tag>`.
 
 ### C. Android CMake Library Target Boundary
 - Never invoke default or blanket build targets in hybrid C++/Android projects.
@@ -48,6 +51,10 @@
 - Always pass `-VersionCode` strictly greater than the previously shipped floor (`>= 1080027` for `DKR-R`) to prevent `INSTALL_FAILED_VERSION_DOWNGRADE` on existing RP5 installs.
 - Verify the packaged APK actually contains all expected `lib/arm64-v8a/*.so` libraries (e.g., via Python `zipfile`) before installing/publishing; relative `-StageDirectory` paths cause Gradle's `jniLibs.srcDirs` to silently omit `.so` files.
 - For `.NET` Android ports (`SymphonyRecomp-Ultimate-Android`), delete `obj/` and `bin/` before `dotnet publish -c Release -r android-arm64`—incremental publishes after `.cs` edits can emit stale marshal tables and `UnsatisfiedLinkError` on `MainActivity.n_onCreate`.
+- Use `--target DKRPortGame libDKR-R-ModWorker.so libSDL2.so` on `DKR-R` to skip desktop-only host tests (e.g., `DKRPresentationPolicyTests` static asserts that fail under Android's `Modern` default).
+- In `DKR-R` v1.0.22+, staged RT64 patches `0010`-`0021` / `0018`-`0019` remain desktop-only (`if(NOT ANDROID)`), while `0007`-`0009` stay enabled on Android via `0009-batch-menu-texture-preloads-android.patch` (9-arg `GeneratedMips::uploadRGBA32`).
+- Quote CMake version defines in Windows PowerShell 5.1 (e.g., `"-DDKR_RELEASE_VERSION=1.0.22"`) so PowerShell does not split on `.`.
+- Local Gradle 8.13 is available at `C:\Android\gradle-8.13\bin\gradle.bat`. If `Get-FileHash` is unavailable in the PowerShell session (causing `Package-Android-Preview.ps1` to throw at its final line after `BUILD SUCCESSFUL`), compute the `.sha256` file with `certutil -hashfile <apk> SHA256`.
 
 ### J. Windows PowerShell Gradle Property Passing
 - Passing unquoted `-Pkey=value` to `gradlew.bat` in Windows PowerShell splits arguments at `=`, causing Gradle to treat the value as a non-existent task.
@@ -66,6 +73,26 @@
   - Installed Android package ID is `org.outrun2.c2c` (not `com.outrun2decomp.app`).
   - `android/source/stb_vorbis.h` is a minimal forward header — check `android/source/stb_vorbis.c` for existing symbols (e.g., `stb_vorbis_get_comment`, `stb_vorbis_seek`) before declaring or calling them.
 - **Android Fault-Log Visibility & Shared Latch Triage**: Always route `PcRaceUnmapped` / `std::exception` catch paths to the persistent file/logcat logger (`fault_log(...)`), not only `std::fprintf(stderr, ...)`. When multiple symptoms freeze simultaneously (traffic, missions, HUD counters, Retry/End), check for a shared `latched` flag (e.g., `t.latched` in `race_traffic_runtime.cpp`) before treating stuck UI as a purely cosmetic animation bug.
+- **Stalled `ninja` vs. Shader-Gen Buffering Guardrail**: In `outrun2-decomp`, step `[1/283]` (`Generating generated/pc_vk_shaders.hpp`) invokes `python` (`compile_vulkan_shaders.py`) to sequentially compile **1,076** `prepared_*.spv` shaders (~30 min on Windows) while `ninja` buffers stdout — so `ninja` legitimately sits at ~`0.03s` CPU with no `.ninja_log` and no `clang++` children. Before terminating `ninja` or wiping `build-android`:
+  1. Check `Get-Process python` and watch whether `<build>/generated/prepared_*.spv` count/timestamps are advancing (~1–2/sec). If advancing, let it finish.
+  2. Only if **neither** `clang++` nor `python` is active/advancing, remove stale `.ninja_lock`/corrupt `.ninja_log`/`.ninja_deps` and allow one bounded retry (or switch to a clean build dir per `no-retry-loops.md`).
+  3. Before copying a cached `pc_vk_shaders.hpp` to skip regeneration, verify no dependency (e.g., `tools/compile_vulkan_shaders.py`, `src/render/vulkan/vk_context.hpp`) is newer than the cached header.
+
+### L. `src_ssx3` (`SSX3RecompAndroid`) Git-Bash `android/build_apk.sh` Packaging
+- Running `bash android/build_apk.sh` with defaults on this Windows workstation fails on three hardcoded assumptions:
+  1. `SDL_LIB` defaults to `C:/Android/sdl-prefix-16k/lib/libSDL2.so` (missing), and the script wipes `build/android` during staging — point `SDL_LIB` at an existing `libSDL2.so` outside `build/android` (e.g., `src_ssx3/build-android/apk/lib/arm64-v8a/libSDL2.so`).
+  2. `JDK8` defaults to a nonexistent Unity Editor OpenJDK path, and `apksigner` fails if inherited `JAVA_HOME` is stale — explicitly pass `BT=C:/Android/Sdk/build-tools/35.0.0`, `PLATFORM=C:/Android/Sdk/platforms/android-35/android.jar`, `D8_JAR=C:/Android/Sdk/build-tools/35.0.0/lib/d8.jar`, an installed `JDK8` (e.g., Adoptium JDK 11), and `export JAVA_HOME` to an installed JDK 17 directory.
+  3. Default commit-count `VERSION_CODE` (e.g., `608`) is below the RP5's installed `YYMMDD` floor (e.g., `261217`), causing `INSTALL_FAILED_VERSION_DOWNGRADE`. Always check `dumpsys package com.douglashalse.ssx3` and pass `VERSION_CODE=<YYMMDD>` strictly higher than the installed code (and update `third_party/xboxrecomp` submodule before rebuilding `libmain.so`).
+
+### M. Clean Upstream PR Branching & Audit Hygiene (`downstream -> upstream`)
+- **Audit Against `upstream`, Not Just `origin`**: `git status -sb` only checks `origin`. Always run `git fetch upstream` and `git rev-list --left-right --count HEAD...upstream/<branch>` plus `gh pr list --repo <upstream> --author dmillerzx --state all` to see true upstream lag and existing open PRs. If a sync or PR is deferred for safety/churn (e.g., `DKR-R` `v1.0.22`), record it under `Next` in `handoffs/rp5-ports.md`.
+- **Clean Branch**: Create a dedicated branch from `upstream/<branch>` (e.g., `upstream-pr-<topic>`), apply only upstream-relevant fixes, and strip fork-only `#ifdef __ANDROID__` debug logging, version bumps (`build.gradle`, `VERSION`), and downstream README/badge edits.
+- **Verify & Submit**: Inspect `git diff upstream/<branch>` to confirm zero Android/debug noise remains, push the branch to `origin`, switch the local checkout back to the downstream branch, and open the PR with `gh pr create --body-file <file>` (per PowerShell CLI rules).
+- **Fork Ownership & Remote Preflight Before Release/Install:** Before downloading/installing a release APK or attempting `git push`/`gh release create`, verify ownership via `gh repo view <owner>/<repo> --json nameWithOwner,isFork,parent` and inspect `git remote -v` + `gh repo list dmillerzx`. State explicitly whether a build comes from `dmillerzx/*` or upstream (e.g., `dmillerzx/BanjoRecomp-Android` `v0.1.9` vs. `AurelioB` `v0.1.1`), and commit/tag locally without pushing when a repo has no remote or points only to a third-party upstream (e.g., `phobos665/DirectXbox-Recomp`).
+- **Stale Submodule `index.lock` Recovery:** If committing inside a submodule fails with `.git/modules/.../index.lock: File exists`, verify no `git` process is active (`Get-Process git -ErrorAction SilentlyContinue`) before removing the stale lock and retrying.
+- **PowerShell 5.1 `gh --jq` & Tag-Clobber Resilience**:
+  - In Windows PowerShell 5.1, complex `gh ... --jq` expressions containing escaped `\n` or unquoted nested quotes/pipes can fail parsing or split arguments. Prefer `@tsv` with simple field lists (no `\n` escapes), or pipe plain `gh ... --json ...` output to `python` when formatting multi-field tables.
+  - If `git fetch --all --tags <remote>` aborts with `[rejected] <tag> (would clobber existing tag)`, do not retry `--tags`. Inspect upstream directly via `git fetch --force <remote>` (without `--tags`), `gh api repos/<owner>/<repo>/compare/<base>...<branch>`, and `gh release view <tag> -R <owner>/<repo>` to check whether commits are already merged.
 
 ---
 
@@ -183,10 +210,11 @@ Never sign off an Android port release based solely on a pre-configured daily-dr
 
 ---
 
-## 8. Local NDK Stripping & JDK Preflight
+## 8. Local NDK Stripping, `CMakeCache.txt` Lookup & APK `.so` Verification
 
-- When Gradle's `stripReleaseDebugSymbols` skips stripping large native `.so` binaries (shipping >200 MB of DWARF debug sections), strip explicitly with NDK `llvm-strip.exe` before `assembleRelease` and verify entry symbols (e.g. `SDL_main`) remain exported via `llvm-nm -D`.
-- If the shell's inherited `JAVA_HOME` points to a stale JDK path, set `$env:JAVA_HOME` explicitly to the installed JDK 17 directory before invoking `gradlew.bat`.
+- When Gradle's `stripReleaseDebugSymbols` / `stripDebugDebugSymbols` skips stripping large native `.so` binaries (shipping >200 MB of DWARF debug sections), read `CMAKE_STRIP:FILEPATH=` directly from `<build_dir>/CMakeCache.txt` instead of guessing `$env:LOCALAPPDATA\Android\Sdk\ndk` (on this workstation the Android SDK/NDK lives at `C:\Android\Sdk`). Strip explicitly with `& $strip --strip-unneeded <dst>.so` before Gradle packaging and verify required entry symbols (e.g. `SDL_main`) remain exported via `llvm-nm -D`.
+- If the shell's inherited `JAVA_HOME` points to a stale JDK path, resolve an installed JDK 17 directory (`C:\Program Files\Microsoft\jdk-17*`, `Eclipse Adoptium`, or Android Studio `jbr`) and set `$env:JAVA_HOME`, `$env:ANDROID_HOME`, and `$env:ANDROID_SDK_ROOT` (`C:\Android\Sdk`) before invoking `gradlew.bat`.
+- When verifying packaged APKs with `useLegacyPackaging = true`, inspect `lib/arm64-v8a/*.so` entries via Python `zipfile` and check uncompressed `file_size` rather than total APK size alone (deflate compression shrinks a ~53 MB stripped `libmain.so` to ~13 MB inside a ~15 MB APK once manifest/packaging tasks re-run cleanly).
 
 ---
 

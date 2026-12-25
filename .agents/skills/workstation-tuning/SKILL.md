@@ -15,3 +15,4 @@ Use the targeted reference file for your task:
 - **Defender, Drivers, Sleep, DISM, `uv` & LAN Transfers**: [drivers-network-and-dism.md](./references/drivers-network-and-dism.md)
   - Defender developer directory exclusions, Intel/Killer NIC & DriverStore governance, RTC wake timers, `DISM` cleanup, `uv` Python/tool management, `Robocopy /J` LAN transfers.
   - Windows Update no-auto-reboot policy, `WorkstationTuning_Guard` (4h/Startup drift guard), `WorkstationTuning_WeeklyMaintenance`, Intel DPST guard, and quiet-fan `Balanced` power plan governance.
+  - Headless Windows 11 Pro RDP baseline (NLA, `Private` firewall, WDDM w/ AVC444 & HW encode **disabled**, ClearType, 60 fps `DWMFRAMEINTERVAL`, AC USB selective suspend off, `powercfg /qh` lid-close check, macOS Windows App notes).

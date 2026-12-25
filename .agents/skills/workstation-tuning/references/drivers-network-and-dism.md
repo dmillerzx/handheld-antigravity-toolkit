@@ -34,6 +34,8 @@ foreach ($p in $devPaths) {
 To prevent parallel C++/NDK builds (`clang++.exe`, `ninja.exe`, `cmake.exe`) from starving interactive apps (Windows Terminal, Chrome, `dwm.exe`) or triggering `MsMpEng.exe` scan overhead:
 - **Defender Process Exclusions**: `Add-MpPreference -ExclusionProcess @('clang++.exe', 'ninja.exe', 'cmake.exe')`
 - **IFEO `BelowNormal` Priority**: Set `CpuPriorityClass = 5` (`DWORD`) under `HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\<exe>\PerfOptions` for `clang++.exe` and `ninja.exe`.
+- **Forbidden Broad / Stale Exclusions**: Never exclude `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup`, `Downloads`, `Temp`, or stale/hook DLL paths (`amtlib.dll`, `SppExtComObjHook.dll`).
+- **ReFS Dev Drive**: User does not currently have a dedicated drive for Dev Drive; do not propose or provision one unless explicitly asked.
 
 ---
 
@@ -116,7 +118,7 @@ When transferring multi-hundred-gigabyte media collections across 2.5GbE/1GbE LA
    - Under `HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings`: `RestartNotificationsAllowed2 = 1`.
 2. **Automated Drift Guard (`WorkstationTuning_Guard`)**:
    - Registered via `workstation/scripts/register_workstation_guard_tasks.ps1` to run `workstation/scripts/guard_workstation_state.ps1` silently as `SYSTEM` at Startup and every 4 hours.
-   - Re-enforces: Dell telemetry (`DellTechHub`, `DellClientManagementService` — skipped while `DellCommandUpdate` or `dcu-cli` is running so active scans/updates don't lose their backend service) `Manual`/`Stopped` while preserving `DPMService`; `GamingServices`/`GamingServicesNet` `Manual` (`Start=3`, graceful stop without killing packaged workers) + `\Microsoft\XblGameSave\XblGameSaveTask` disabled + Xbox services (`XboxService`, `XblAuthManager`, `XblGameSave`, `XboxNetApiSvc`) `Manual`/`Stopped` + `XboxPcAppFT` stopped; Windows Update no-auto-reboot keys; Windows DataCollection `AllowTelemetry=0`; Intel DPST disabled (via dynamically resolved user profile `Desktop\Scripts_and_Tools\dpst-control-1.0\dpst-control.ps1`); the custom `Balanced` power profile; **`logioptionsplus_agent` spin guard** (kills `logioptionsplus_agent` directly before restarting `OptionsPlusUpdaterService` if uptime `> 10 min` and lifetime average CPU `> 15%` of a core); and **`Peace.lnk` startup drift guard** (moves `Peace.lnk` to `%LOCALAPPDATA%\WorkstationTuning\Startup_Backup\Peace.lnk`, since Equalizer APO runs at the driver level without the Peace GUI).
+   - Re-enforces: Dell telemetry (`DellTechHub`, `DellClientManagementService` — skipped while `DellCommandUpdate` or `dcu-cli` is running so active scans/updates don't lose their backend service) `Manual`/`Stopped` while preserving `DPMService`; `GamingServices`/`GamingServicesNet` `Manual` (`Start=3`, graceful stop without killing packaged workers) + `\Microsoft\XblGameSave\XblGameSaveTask` disabled + Xbox services (`XboxService`, `XblAuthManager`, `XblGameSave`, `XboxNetApiSvc`) `Manual`/`Stopped` + `XboxPcAppFT` stopped; Windows Update no-auto-reboot keys; Windows DataCollection `AllowTelemetry=0`; Intel DPST disabled (via dynamically resolved user profile `Desktop\Scripts_and_Tools\dpst-control-1.0\dpst-control.ps1`); the custom `Balanced` power profile; **`logioptionsplus_agent` spin guard** (kills `logioptionsplus_agent` directly before restarting `OptionsPlusUpdaterService` if uptime `> 10 min` and lifetime average CPU `> 15%` of a core); and **`Peace.lnk` & `Send to OneNote.lnk` startup drift guard** (moves either back to `%LOCALAPPDATA%\WorkstationTuning\Startup_Backup\`, since Equalizer APO runs at the driver level without the Peace GUI and Office Click-to-Run periodically re-injects `Send to OneNote.lnk`).
 3. **Weekly Maintenance (`WorkstationTuning_WeeklyMaintenance`)**:
    - Runs `workstation/scripts/weekly_maintenance.ps1` Sundays at 03:00 as `SYSTEM` to prune temp files (`>7 days`, with bottom-up empty directory cleanup) and run `DISM /StartComponentCleanup` when `PendingReboot` is `False`.
 4. **Quiet-Fan `Balanced` Power Profile (`381b4222-f694-41f0-9685-ff5bb260df2e`)**:
@@ -125,3 +127,30 @@ When transferring multi-hundred-gigabyte media collections across 2.5GbE/1GbE LA
    - **Setting Interaction**: `PERFBOOSTMODE = 0` (Disabled) + `PROCTHROTTLEMAX = 99%` locks the i7-11800H to its 2.30 GHz base clock and makes `PROCFREQMAX` unreachable; use `PERFBOOSTMODE = 3` + `PROCTHROTTLEMAX = 100%` whenever capping boost via `PROCFREQMAX`.
    - **Persistence Invariant**: Never tune only in the Power Options GUI—always update `workstation/scripts/guard_workstation_state.ps1` and re-export `workstation/configs/balanced_quiet_fan.pow` so `WorkstationTuning_Guard` does not revert changes.
    - **Shared-Cooler dGPU Audit**: Because the Precision 5560 CPU and NVIDIA RTX A2000 share heatpipes, verify `nvidia-smi` shows `0 MiB` / `Disp.A: Off` / no active processes and `PCIe Link State Power Management = 2` when diagnosing idle fan noise.
+
+---
+
+## 15. Headless Windows 11 Pro RDP Baseline (Mac Studio Access)
+
+Target workstation: `L-PREC5560-00DM` (Dell Precision 5560, Win 11 Pro, `Realtek USB 2.5GbE Family Controller`, MAC `08-92-04-5F-A3-2D`, fixed IP `192.168.1.80` on UniFi Cloud Gateway Fiber).
+
+1. **RDP & Hardware-Accelerated Codec Policy**:
+   - `HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server` → `fDenyTSConnections = 0`
+   - `HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp` → `UserAuthentication = 1` (NLA)
+   - `TermService` → `Automatic` / `Running` (verify `0.0.0.0:3389` listening)
+   - `HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services` → `AVCHardwareEncodePreferred = 0`, `AVC444ModePreferred = 0`, `bEnumerateHWBeforeSW = 1` (keep WDDM HW graphics on; disabling AVC HW encode + AVC444 avoids macOS Windows App `0x200d` / `DecodeToSurfaceTexture2D` `0x80004005` color corruption and drops over both UDP and TCP)
+   - `HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations` → `DWMFRAMEINTERVAL = 15` (~60 fps)
+   - `HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp` → `AllowFontAntiAliasing = 1` (explicit ClearType/font smoothing over RDP)
+2. **Network Profile, Firewall & USB NIC Power**:
+   - Keep `Ethernet` on `Private` network category (`Set-NetConnectionProfile -InterfaceAlias 'Ethernet' -NetworkCategory Private`).
+   - Enable `RemoteDesktop-UserMode-In-TCP` and `RemoteDesktop-UserMode-In-UDP` scoped to `Private` only; leave `RemoteDesktop-Shadow-In-TCP` disabled.
+   - Set `AllowComputerToTurnOffDevice = Disabled` on `Ethernet` (in addition to the EEE/Green Ethernet invariants in Section 8) and disable **AC USB selective suspend** in the active power plan (`powercfg /setacvalueindex SCHEME_CURRENT 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 0`) so the Realtek USB 2.5GbE controller does not idle-suspend without bouncing the link. (Adapter-level `SelectiveSuspend` can also be disabled via `Set-NetAdapterPowerManagement -Name Ethernet -SelectiveSuspend Disabled` if idle drops persist.)
+3. **Modern Standby `LIDACTION` Verification Quirk**:
+   - `powercfg /q SCHEME_CURRENT SUB_BUTTONS LIDACTION` omits current indices on S0 Low Power Idle laptops; verify with `powercfg /qh`:
+     - Set: `powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 0; powercfg /setactive SCHEME_CURRENT`
+     - Assert: AC `0x00000000` (Do Nothing), DC `0x00000001` (Sleep).
+4. **Client & Headless Caveats**:
+   - **macOS Client:** Use Microsoft **Windows App** (`<WORKSTATION_IP>`, user `<USER>`). RDP creates a virtual display automatically (no dummy plug needed); Parsec/Sunshine/RustDesk require a software VDD or USB-C EDID dummy plug once monitors are removed.
+   - **Windows Hello-only (`DevicePasswordLessBuildVersion = 2`):** Test RDP password sign-in before disconnecting displays.
+   - **VPN:** Verify OpenVPN remains split-tunneled so `192.168.1.x` LAN traffic is not captured.
+   - **BIOS (manual):** Keep battery mode on **Primarily AC Use** (or 50–80% cap) and enable **Wake on AC**.

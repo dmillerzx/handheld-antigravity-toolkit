@@ -3,12 +3,20 @@
 
 $ErrorActionPreference = "SilentlyContinue"
 
-# 1. Prune stale temp files (> 7 days)
+# 1. Prune stale temp files (> 7 days) across system and user profiles
 $cutoff = (Get-Date).AddDays(-7)
-$tempDirs = @(
-    "$env:SystemRoot\Temp",
-    "$env:LOCALAPPDATA\Temp"
-)
+$tempDirs = @("$env:SystemRoot\Temp")
+$usersRoot = Join-Path $env:SystemDrive 'Users'
+if (Test-Path $usersRoot) {
+    Get-ChildItem -Path $usersRoot -Directory | ForEach-Object {
+        $uTemp = Join-Path $_.FullName 'AppData\Local\Temp'
+        if (Test-Path $uTemp) { $tempDirs += $uTemp }
+    }
+}
+if ($env:LOCALAPPDATA) {
+    $selfTemp = Join-Path $env:LOCALAPPDATA 'Temp'
+    if ((Test-Path $selfTemp) -and ($tempDirs -notcontains $selfTemp)) { $tempDirs += $selfTemp }
+}
 
 foreach ($dir in $tempDirs) {
     if (Test-Path $dir) {

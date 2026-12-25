@@ -128,13 +128,16 @@ foreach ($logiAgent in @(Get-Process -Name "logioptionsplus_agent")) {
     }
 }
 
-# 8. Peace Startup Drift Guard (Equalizer APO runs at driver level without Peace GUI)
+# 8. Peace & OneNote Startup Drift Guard (Equalizer APO runs at driver level; Office C2R re-injects Send to OneNote)
 if ($userProfile) {
-    $peaceStartup = Join-Path $userProfile 'AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\Peace.lnk'
-    if (Test-Path $peaceStartup) {
-        $backupDir = Join-Path $userProfile 'AppData\Local\WorkstationTuning\Startup_Backup'
-        if (-not (Test-Path $backupDir)) { New-Item -ItemType Directory -Path $backupDir -Force | Out-Null }
-        Move-Item -Path $peaceStartup -Destination (Join-Path $backupDir 'Peace.lnk') -Force
+    $startupDir = Join-Path $userProfile 'AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup'
+    $backupDir = Join-Path $userProfile 'AppData\Local\WorkstationTuning\Startup_Backup'
+    foreach ($lnkName in @('Peace.lnk', 'Send to OneNote.lnk')) {
+        $lnkPath = Join-Path $startupDir $lnkName
+        if (Test-Path $lnkPath) {
+            if (-not (Test-Path $backupDir)) { New-Item -ItemType Directory -Path $backupDir -Force | Out-Null }
+            Move-Item -Path $lnkPath -Destination (Join-Path $backupDir $lnkName) -Force
+        }
     }
 }
 

@@ -2,6 +2,7 @@
 
 # APK packages
 *.apk
+*.idsig
 apks/*.apk
 apks/**/*.apk
 apks/*.sha256
@@ -55,11 +56,13 @@ configs/system_backup/
 .copilot/
 HANDOFF.md
 handoffs/
+LATEST_TURN.md
 .leak-patterns
 
 # Extracted native port binary assets (OTR, O2R, RSDK)
 /assets/
 staging/
+projects/
 *.rsdk
 _n64_temp/
 DKR-R/

@@ -71,6 +71,11 @@ Set-ItemProperty -Path "HKLM:\SOFTWARE\Policies\Microsoft\Windows\System" -Name 
 Stop-Process -Name PhoneExperienceHost -Force -ErrorAction SilentlyContinue
 ```
 
+### Additional Preserved Services, Startup & Downloads Boundaries
+- **PRESERVE**: Keep `BoxUpdateSvc` and `LogiSyncStub` untouched (do not move to `Manual`).
+- **SUPPRESS AT LOGON**: `DingTalklite` and `OpenVPN-GUI` are removed from `HKCU:\Software\Microsoft\Windows\CurrentVersion\Run` (reversible backup in `%LOCALAPPDATA%\WorkstationTuning\Startup_Backup\run_removed_2026-12-20.json`).
+- **Downloads Organization Boundary**: Never delete files in `%USERPROFILE%\Downloads`, and never move or modify game downloads (ROMs, APKs, decomps, `XBVault`), `.torrent` files, or torrent folders. Only organize non-game, non-torrent loose files into the existing `Documents\`, `Installers\`, and `Media\` subfolders.
+
 ---
 
 ## 4. Reversible Rollback Protocol
@@ -153,10 +158,11 @@ Set-ItemProperty -Path $edgePolicy -Name "BackgroundModeEnabled" -Value 0 -Type 
    - For per-user `%LOCALAPPDATA%` apps whose uninstaller requires GUI interaction, kill active processes, unregister matching scheduled tasks, delete `%LOCALAPPDATA%\<App>`, and remove `HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\<App>`.
 2. **`Set-Service -Name` Array Pitfall**:
    - Unlike `Stop-Service -Name`, `Set-Service -Name` only accepts a single `[string]` (passing an array throws `ParameterBindingException`). Always iterate with `foreach ($s in @(...))`.
-3. **Fast Audit Scanning**:
+3. **Fast Audit Scanning & PS 5.1 `.Count` Guard**:
    - Avoid `Get-ChildItem $env:USERPROFILE -Recurse` or PowerShell regex over raw `.exe` byte arrays; target specific directories (e.g. `$env:LOCALAPPDATA\Packages` for WSL `ext4.vhdx`) and use Python for binary string checks.
+   - In Windows PowerShell 5.1, `($items | Where-Object { ... }).Count` returns `$null` when 0 or 1 item matches (`$null -eq 0` evaluates to `False`). Always wrap filtered results in `@(...)` before reading `.Count`.
 4. **Admin-Context `winget` & Direct MSI Fallback**:
-   - Because `EnableLUA = 0` (UAC disabled) on this workstation, all interactive tokens carry the `Administrators` group (even `RunLevel Limited` tasks). Exclude `Spotify.Spotify` from `winget` batches and rely on Spotify's built-in updater.
+   - Because `EnableLUA = 0` (UAC disabled) on this workstation, all interactive tokens carry the `Administrators` group (even `RunLevel Limited` tasks). Exclude `Spotify.Spotify` (uses built-in updater) and `SoftSea.WBFStoISO` (reports `Unknown` installed version) from `winget` batches; do not re-run `Anthropic.Claude` if it already succeeded with *"Restart the application to complete the upgrade"*.
    - **foobar2000 (x86 only)**: Always preserve the x86 install (`C:\Program Files (x86)\foobar2000`) for plugin compatibility; do not use `winget` (`PeterPawlowski.foobar2000` defaults to x64). Update using the Authenticode-verified official x86 installer (`foobar2000_v<ver>.exe /S /D=C:\Program Files (x86)\foobar2000`).
    - When `GitHub.cli` lags on `winget`, verify `cli/cli` latest release via GitHub API and install the SHA256-verified official MSI (`gh_<ver>_windows_amd64.msi`) directly.
 

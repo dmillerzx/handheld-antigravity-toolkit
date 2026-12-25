@@ -77,6 +77,7 @@ Connects Antigravity directly to Google Workspace REST APIs via `@dguido/google-
 
 1. **Permission Guardrail (Law 23)**: Never execute mutating actions (`modify_email`, `delete_email`, `create_filter`, `batch_delete`) without explicit affirmative user confirmation.
 2. **Archive-Only Baseline**: Prefer removing `INBOX` rather than trashing messages so 100% searchability is retained with zero data loss risk.
+3. **Google Drive Non-Destructive & Link-Sharing Boundary**: Reorganize only — never delete Drive files, and do not revoke legacy `anyoneWithLink` permissions (`Share/ViPER4Android`, `Images/Tarotbox.ai`, `Old Docs/Lighting Reps`) unless explicitly requested.
 
 ---
 
@@ -97,3 +98,5 @@ Connects Antigravity directly to Google Workspace REST APIs via `@dguido/google-
    - If `get_status` reports `Issues: token_file, api_validation` while `tokens.json` has a valid `refresh_token`, run a read-only call (e.g., `search_emails`) to trigger auto-refresh before re-running `auth`. Testing-mode GCP OAuth apps expire refresh tokens every ~7 days (`599057s`).
    - Keep `modify_email` thread batches to `~25` IDs per call to avoid partial `UNKNOWN` failures.
    - Route device/thermostat alerts (e.g., `donotreply@networkthermostat.com`) into `Autani / Alerts` (`Label_22`) rather than creating separate alert labels.
+7. **Saved MCP Output Parsing (`raw_decode`)**: Large MCP tool outputs spilled to `.system_generated/steps/*/output.txt` append trailing pagination text (`More results available. Use pageToken: ...`) after the closing `}`. Parse them with `json.JSONDecoder().raw_decode(text[text.find('{'):])` instead of `json.loads()`.
+8. **Filter Consolidation & Subdomain Drift**: When consolidating filters, only merge pure `from`-only rules (`criteria` keys subset of `{'from', 'excludeChats'}`) with identical `(addLabelIds, removeLabelIds, forward)` actions; keep `query`-scoped rules separate. Track known sender variants (e.g., `RocketMortgage@e.rocketmortgage.com` alongside `t.rocketmortgage.com`; `WALMARTONLINE@e-deliverygroup.com` in `Orders / Receipts`).

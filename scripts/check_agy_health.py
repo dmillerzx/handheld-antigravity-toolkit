@@ -17,6 +17,14 @@ from pathlib import Path
 UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 AGENTS_BUDGET_BYTES = 8192
 SKILL_WARN_BYTES = 3072
+SCRATCH_WARN_MB = 500.0
+DEFENDER_FLAG_SUBSTRINGS = (
+    "\\startup",
+    "\\downloads",
+    "\\temp",
+    "amtlib.dll",
+    "sppextcomobjhook.dll",
+)
 
 
 def _dir_size_bytes(path: Path) -> int:
@@ -74,6 +82,13 @@ def collect_report(repo_root: Path) -> dict:
     orphan_dirs = [p for p in brain_dirs if UUID_RE.match(p.name) and p.name not in conv_ids]
     brain_mb = round(_dir_size_bytes(brain_dir) / (1024 * 1024), 2) if brain_dir.is_dir() else 0.0
     orphan_mb = round(sum(_dir_size_bytes(p) for p in orphan_dirs) / (1024 * 1024), 2)
+    oversized_scratch = []
+    for p in brain_dirs:
+        scratch_dir = p / "scratch"
+        if scratch_dir.is_dir():
+            s_mb = round(_dir_size_bytes(scratch_dir) / (1024 * 1024), 2)
+            if s_mb > SCRATCH_WARN_MB:
+                oversized_scratch.append({"id": p.name, "mb": s_mb})
 
     agents_md = repo_root / "AGENTS.md"
     agents_bytes = agents_md.stat().st_size if agents_md.is_file() else 0
@@ -93,17 +108,36 @@ def collect_report(repo_root: Path) -> dict:
     git_rc, git_out = _run_cmd(["git", "status", "--short"], cwd=repo_root)
     git_dirty = len(git_out.splitlines()) if git_rc == 0 and git_out else 0
 
+    def_rc, def_out = _run_cmd(
+        ["powershell", "-NoProfile", "-Command", "(Get-MpPreference).ExclusionPath -join \"`n\""],
+        timeout=10,
+    )
+    flagged_exclusions = []
+    if def_rc == 0 and def_out:
+        for line in def_out.splitlines():
+            p = line.strip()
+            low = p.lower()
+            if p and any(tok in low for tok in DEFENDER_FLAG_SUBSTRINGS):
+                flagged_exclusions.append(p)
+
     return {
         "agy_version": agy_ver,
         "latest_cached_changelog": latest_changelog,
         "auto_compact_override": os.environ.get("AGY_CLI_AUTO_COMPACT_OVERRIDE"),
         "conversations": {"count": len(conv_files), "mb": conv_mb, "clean_dry_run": clean_summary},
-        "brain": {"dirs": len(brain_dirs), "mb": brain_mb, "orphan_dirs": len(orphan_dirs), "orphan_mb": orphan_mb},
+        "brain": {
+            "dirs": len(brain_dirs),
+            "mb": brain_mb,
+            "orphan_dirs": len(orphan_dirs),
+            "orphan_mb": orphan_mb,
+            "oversized_scratch": oversized_scratch,
+        },
         "agents_md": {"bytes": agents_bytes, "over_budget": agents_bytes > AGENTS_BUDGET_BYTES},
         "skills": {"count": skill_count, "oversized": oversized_skills},
         "hooks_ruff_ok": ruff_rc == 0,
         "hooks_ruff_output": ruff_out,
         "git_dirty_count": git_dirty,
+        "flagged_defender_exclusions": flagged_exclusions,
     }
 
 
@@ -126,11 +160,15 @@ def main() -> int:
     print(f"Conversations        : {conv['count']} files ({conv['mb']} MB) | {conv['clean_dry_run']}")
     brain = report["brain"]
     print(f"Brain cache          : {brain['dirs']} dirs ({brain['mb']} MB) | {brain['orphan_dirs']} orphan dirs ({brain['orphan_mb']} MB)")
+    big_scratch = ", ".join(f"{s['id']} ({s['mb']} MB)" for s in brain["oversized_scratch"]) or "none"
+    print(f"Oversized scratch    : >{int(SCRATCH_WARN_MB)} MB -> {big_scratch}")
     agents = report["agents_md"]
     print(f"AGENTS.md size       : {agents['bytes']} bytes (budget < {AGENTS_BUDGET_BYTES}: {'OVER' if agents['over_budget'] else 'OK'})")
     oversized = ", ".join(f"{s['skill']} ({s['bytes']} B)" for s in report["skills"]["oversized"]) or "none"
     print(f"Skills ({report['skills']['count']})         : >{SKILL_WARN_BYTES} B -> {oversized}")
     print(f"Hooks ruff check     : {'PASS' if report['hooks_ruff_ok'] else 'FAIL'} ({report['hooks_ruff_output']})")
+    flagged = ", ".join(report["flagged_defender_exclusions"]) or "none"
+    print(f"Defender drift flags : {flagged}")
     print(f"Git dirty entries    : {report['git_dirty_count']}")
     return 0 if report["hooks_ruff_ok"] else 1
 
