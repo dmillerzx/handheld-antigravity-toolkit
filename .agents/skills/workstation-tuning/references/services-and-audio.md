@@ -163,8 +163,10 @@ Set-ItemProperty -Path $edgePolicy -Name "BackgroundModeEnabled" -Value 0 -Type 
    - In Windows PowerShell 5.1, `($items | Where-Object { ... }).Count` returns `$null` when 0 or 1 item matches (`$null -eq 0` evaluates to `False`). Always wrap filtered results in `@(...)` before reading `.Count`.
 4. **Admin-Context `winget` & Direct MSI Fallback**:
    - Because `EnableLUA = 0` (UAC disabled) on this workstation, all interactive tokens carry the `Administrators` group (even `RunLevel Limited` tasks). Exclude `Spotify.Spotify` (uses built-in updater) and `SoftSea.WBFStoISO` (reports `Unknown` installed version) from `winget` batches; do not re-run `Anthropic.Claude` if it already succeeded with *"Restart the application to complete the upgrade"*.
-   - **foobar2000 (x86 only)**: Always preserve the x86 install (`C:\Program Files (x86)\foobar2000`) for plugin compatibility; do not use `winget` (`PeterPawlowski.foobar2000` defaults to x64). Update using the Authenticode-verified official x86 installer (`foobar2000_v<ver>.exe /S /D=C:\Program Files (x86)\foobar2000`).
+   - **foobar2000 (x86 only)**: Always preserve the x86 install (`C:\Program Files (x86)\foobar2000`) for plugin compatibility; do not use `winget` (`PeterPawlowski.foobar2000` defaults to x64). Update using the Authenticode-verified official x86 installer (`foobar2000_v<ver>.exe /S /D=C:\Program Files (x86)\foobar2000`). Note: `Illustrate Ltd` uses short-lived Microsoft Trusted Signing certs (valid via RFC 3161 timestamp), so `X509Chain.Build` against `Now` falsely returns `NotTimeValid`. If `Get-AuthenticodeSignature` cannot autoload `Microsoft.PowerShell.Security`, verify via `wintrust.dll` `WinVerifyTrust` (`0x00000000` = Valid).
    - When `GitHub.cli` lags on `winget`, verify `cli/cli` latest release via GitHub API and install the SHA256-verified official MSI (`gh_<ver>_windows_amd64.msi`) directly.
+5. **Stopping Already-Running Scheduled Tasks**:
+   - `Disable-ScheduledTask` prevents future triggers but does not terminate already-running instances (e.g., `Microsoft_MKC_Logon_Task_ipoint.exe` / `itype.exe`). Follow with `Stop-ScheduledTask` and `Stop-Process` when `State` remains `Running`.
 
 ---
 
