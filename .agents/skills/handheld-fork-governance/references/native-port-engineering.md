@@ -298,3 +298,17 @@ When wiring a C++ background-thread HTTP/HTTPS callback (e.g., `pack_download_se
 1. **Main-Thread Class & Method Caching**: Resolve `JavaVM*`, `NewGlobalRef(cls)` for the app Activity class, and `jmethodID` once on the **SDL main thread** during init. Calling `env->FindClass(...)` from a newly spawned `std::thread` uses the system classloader and fails to find app classes.
 2. **RAII Thread Attach/Detach**: In the worker callback, check `g_jvm->GetEnv(...)`; if `JNI_EDETACHED`, call `AttachCurrentThread` and detach automatically on scope exit.
 3. **Manual Redirect Loop & Accurate `Content-Length`**: Set `conn.setInstanceFollowRedirects(false)` and chase `301/302/303/307/308` manually (up to 10 hops, resolving relative `Location` via `new URL(url, loc)`) because Java's `HttpURLConnection` refuses automatic `HTTP <-> HTTPS` redirects. Set `Accept-Encoding: identity` so `getContentLengthLong()` reflects uncompressed bytes for progress indicators, and stream fixed 64 KiB chunks back via a `nativeHttpChunk(long ctx, byte[] data, int len, long total)` callback.
+
+---
+
+## 26. Android Touch-Overlay Layout Editor & Headless Visual QA
+
+1. **Mask `Gravity` Axes Before Equality Checks**:
+   - Android `Gravity.LEFT` (`0x03`) / `Gravity.START` (`0x00800003`) have `Gravity.CENTER_HORIZONTAL` (`0x01`) set, and `Gravity.TOP` (`0x30`) has `Gravity.CENTER_VERTICAL` (`0x10`) set. Always mask with `Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK` and `Gravity.VERTICAL_GRAVITY_MASK` before comparing `==`, or default-anchored controls collapse to screen center.
+2. **Explicit `WRAP_CONTENT` on Rows Inside `WRAP_CONTENT` Toolbars**:
+   - Calling `verticalBar.addView(row)` without explicit `LayoutParams(WRAP_CONTENT, WRAP_CONTENT)` defaults `row` to `MATCH_PARENT` width, causing the parent card to size to a narrower sibling row and clip trailing toolbar buttons.
+3. **Cutout-Safe Persistence & Zero-Allocation Hot Path**:
+   - Persist customized control positions as normalized `(0.0..1.0)` centers within `DisplayCutout` safe insets plus per-control scale and global opacity in `SharedPreferences`, re-applying on `OnLayoutChangeListener` / `OnApplyWindowInsetsListener`.
+   - Use `View.setForeground()` (API 23+) for Edit Mode borders and a single `if (mEditMode)` branch in `OnTouchListener` (zero extra views or allocations in gameplay). Anchor drags from `view.getLeft()/getTop()` + `rawX/rawY` deltas with an `ACTION_POINTER_UP` anchor-reset flag to prevent sub-pixel stall and post-pinch jumps.
+4. **Headless Visual QA on Gamepad Handhelds**:
+   - Because handhelds with built-in gamepads (RP5) auto-hide touch overlays, wire non-persistent debug intent extras (`force_touch_overlay`, `open_touch_editor`, `reset_touch_layout`) in both `onCreate` and `onNewIntent` (for `singleTask`), queue editor entry FIFO on the overlay `Handler`, and visually inspect `screencap` frames across default, edit, moved/scaled, cold-restart, reset, and gamepad auto-hide states.
