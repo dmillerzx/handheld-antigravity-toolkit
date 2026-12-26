@@ -1,9 +1,22 @@
 # Retroid Pocket 5 Provisioning & Backup Toolkit
 
-[![Android 13](https://img.shields.io/badge/Android-13_(Retroid_OS)-3DDC84?logo=android&logoColor=white)](https://github.com/dmillerzx/handheld-antigravity-toolkit)
-[![SoC](https://img.shields.io/badge/Snapdragon_865-Adreno_650-E02F44)](https://github.com/dmillerzx/handheld-antigravity-toolkit)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Issues](https://img.shields.io/github/issues/dmillerzx/handheld-antigravity-toolkit)](https://github.com/dmillerzx/handheld-antigravity-toolkit/issues)
+<p align="center">
+  <img src="https://img.shields.io/badge/Android-13%20(Retroid%20OS)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 13 (Retroid OS)">
+  <img src="https://img.shields.io/badge/SoC-Snapdragon%20865%20%2F%20Adreno%20650-E02F44?style=for-the-badge" alt="Snapdragon 865 / Adreno 650">
+  <img src="https://img.shields.io/badge/Verified-Retroid%20Pocket%205-blueviolet?style=for-the-badge" alt="Verified on Retroid Pocket 5">
+  <a href="https://github.com/dmillerzx/Obtainium-Emulation-Pack">
+    <img src="https://img.shields.io/badge/Updates-Obtainium%20Pack-purple?style=for-the-badge" alt="Obtainium Pack">
+  </a>
+  <a href="https://github.com/dmillerzx/handheld-antigravity-toolkit/blob/main/LICENSE">
+    <img src="https://img.shields.io/github/license/dmillerzx/handheld-antigravity-toolkit?style=for-the-badge&color=lightgrey" alt="License">
+  </a>
+  <a href="https://github.com/sponsors/dmillerzx">
+    <img src="https://img.shields.io/badge/Sponsor-%40dmillerzx-pink?style=for-the-badge&logo=githubsponsors" alt="Sponsor @dmillerzx">
+  </a>
+  <a href="https://github.com/dmillerzx/handheld-antigravity-toolkit/issues">
+    <img src="https://img.shields.io/github/issues/dmillerzx/handheld-antigravity-toolkit?style=for-the-badge&color=orange" alt="GitHub Issues">
+  </a>
+</p>
 
 Automated ADB configuration, configuration snapshotting, save synchronization, native source port deployment, and verification toolkit tailored for the **Retroid Pocket 5 (RP5)** running Android 13 (Qualcomm Snapdragon 865 / Adreno 650).
 
