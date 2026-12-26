@@ -590,9 +590,9 @@
       "url": "https://github.com/dmillerzx/timesplitters-collection",
       "author": "dmillerzx",
       "name": "TimeSplitters Collection",
-      "installedVersion": "v0.1.3-rp5",
-      "latestVersion": "v0.1.3-rp5",
-      "apkUrls": "[[\"ts_collection_android.apk\", \"https://github.com/dmillerzx/timesplitters-collection/releases/download/v0.1.3-rp5/ts_collection_android.apk\"]]",
+      "installedVersion": "v0.1.4-rp5",
+      "latestVersion": "v0.1.4-rp5",
+      "apkUrls": "[[\"ts_collection_android.apk\", \"https://github.com/dmillerzx/timesplitters-collection/releases/download/v0.1.4-rp5/ts_collection_android.apk\"]]",
       "preferredApkIndex": 0,
       "additionalSettings": "{\"includePrereleases\": true, \"fallbackToOlderReleases\": true, \"filterReleaseTitlesByRegEx\": \"\", \"filterReleaseNotesByRegEx\": \"\", \"verifyLatestTag\": false, \"sortMethodChoice\": \"date\", \"useLatestAssetDateAsReleaseDate\": false, \"releaseTitleAsVersion\": false, \"trackOnly\": false, \"versionExtractionRegEx\": \"\", \"matchGroupToUse\": \"\", \"versionDetection\": true, \"releaseDateAsVersion\": false, \"useVersionCodeAsOSVersion\": false, \"apkFilterRegEx\": \"ts_collection_android\\\\.apk$\", \"invertAPKFilter\": false, \"autoApkFilterByArch\": true, \"minimumUpdateAgeDays\": \"\", \"appName\": \"TimeSplitters Collection\", \"appAuthor\": \"dmillerzx\", \"shizukuPretendToBeGooglePlay\": false, \"allowInsecure\": false, \"allowedSigningCertHashes\": \"\", \"exemptFromBackgroundUpdates\": false, \"skipUpdateNotifications\": false, \"about\": \"TimeSplitters 2 & Future Perfect Native Static Recompilation (Very Early Alpha, Android / RP5)\", \"refreshBeforeDownload\": false, \"includeZips\": false, \"zippedApkFilterRegEx\": \"\", \"includeTarballs\": false, \"tarballedApkFilterRegEx\": \"\", \"GHReqPrefix\": \"\"}",
       "categories": [
