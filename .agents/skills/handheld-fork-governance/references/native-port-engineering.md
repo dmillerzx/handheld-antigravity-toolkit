@@ -312,3 +312,15 @@ When wiring a C++ background-thread HTTP/HTTPS callback (e.g., `pack_download_se
    - Use `View.setForeground()` (API 23+) for Edit Mode borders and a single `if (mEditMode)` branch in `OnTouchListener` (zero extra views or allocations in gameplay). Anchor drags from `view.getLeft()/getTop()` + `rawX/rawY` deltas with an `ACTION_POINTER_UP` anchor-reset flag to prevent sub-pixel stall and post-pinch jumps.
 4. **Headless Visual QA on Gamepad Handhelds**:
    - Because handhelds with built-in gamepads (RP5) auto-hide touch overlays, wire non-persistent debug intent extras (`force_touch_overlay`, `open_touch_editor`, `reset_touch_layout`) in both `onCreate` and `onNewIntent` (for `singleTask`), queue editor entry FIFO on the overlay `Handler`, and visually inspect `screencap` frames across default, edit, moved/scaled, cold-restart, reset, and gamepad auto-hide states.
+
+---
+
+## 27. ARM Mali Vulkan PSO Safety & Shader-Gen Header Build Guard
+
+1. **ARM Mali (`vendorID == 0x13B5`) Pipeline Compilation & Startup Breadcrumbs**:
+   - Multi-threaded `vkCreateGraphicsPipelines` into a shared `VkPipelineCache` and large pre-swapchain cold PSO warmups (e.g., thousands of baked states or Frame-1 blocking `catalogue_warm(-1.0)`) deadlock/black-screen on ARM Mali-G57/Mali-G77 drivers.
+   - Detect `properties_.vendorID == 0x13B5u` on Android to force single-threaded on-demand pipeline compilation, serialize background `vkGetPipelineCacheData` cache saves against pipeline creation, skip bundled cold pre-warms (while preserving `vulkan-pipelines.cache` load/save), and default to serial primary command-buffer recording (`worker_count = 0`).
+   - Emit one-shot Android Vulkan startup breadcrumbs (`[vk-init]` GPU/vendor/driver/API/mali flag, warmup complete, first swapchain acquire, first swapchain present) so user logs isolate any future driver stall immediately.
+
+2. **Avoid Shader-Gen Header `DEPENDS` (`outrun2-decomp`)**:
+   - Before editing Vulkan headers in `outrun2-decomp`, check `android/CMakeLists.txt` `compile_vulkan_shaders.py` `DEPENDS`. Modifying `src/render/vulkan/vk_context.hpp` triggers a ~30-minute full SPIR-V shader regeneration; keep Android-only Vulkan guards, mutexes, and startup breadcrumbs in `.cpp` files (`vk_context.cpp`, `vk_d3d9.cpp`) using file-static helpers to preserve ~20s incremental NDK builds.

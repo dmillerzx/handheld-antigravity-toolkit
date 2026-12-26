@@ -274,3 +274,25 @@ When publishing a new public `dmillerzx` port or handheld tool repository:
    - Add the port to the table in `dmillerzx/dmillerzx` `README.md`.
    - Remind the user to enable **Settings → Features → Sponsorships** and upload a 1280×640 **Social preview** banner (`usesCustomOpenGraphImage: true` via GraphQL).
 
+---
+
+## 11. Port Repo Badge Standard, Branch-Pinned CI, Pre-Release Sync & BYOD CI
+
+1. **Canonical Badge Bar & Branch-Pinned CI**:
+   - Standardize Android port `README.md` headers on the centered `for-the-badge` set (`Latest Android APK`, `Platform`, `Graphics`, `Obtainium Ready`, `Verified RP5`, `License`, `BYOD Required`, `Sponsor @dmillerzx`, `Listed on DroidPorts`/`PlayPorted` using `for-the-badge` shields, `GitHub Issues`, `Total Downloads`, `Android CI`) plus `## More Android Ports` and `## Support` footers and full GitHub repository topics (up to 20).
+   - Always include `?branch=<default_branch>` on `shields.io/github/actions/workflow/status/...` URLs (e.g., `?branch=main` or `?branch=android`) so failed tag-push runs never turn a green default-branch badge red.
+
+2. **Pre-Release-Only / Early-Alpha Repo Checklist**:
+   - When all releases on a public repo are pre-releases (e.g., early-alpha shell APKs), update all 4 layers atomically:
+     1. Pass `--prerelease --latest=false` to `gh release edit` (omitting `--latest=false` leaves a previously pinned `Latest` release marked `Latest`).
+     2. Add `&include_prereleases` to `shields.io/github/v/release/...` badges (in the repo README and `dmillerzx/dmillerzx` profile README) and link to `/releases` instead of `/releases/latest` (which 404s with no full release).
+     3. Set `"includePrereleases": true` in `configs/rp5_master_obtainium.json`, `projects/Obtainium-Emulation-Pack/obtainium-emulation-pack-latest.json` (plus `.sha256` and `gh release upload --clobber` if tracked), and RP5 live `/sdcard/Android/data/dev.imranr.obtainium/files/app_data/<pkg>.json`.
+     4. Place a top `> [!CAUTION]` alpha warning in `README.md` and release notes, and mark the title `HOLD` in `handoffs/droidports_updates.md`.
+
+3. **Lightweight CI for BYOD Static-Recomp Repos**:
+   - Even when lifted game libraries cannot be compiled in public GitHub Actions, ship `.github/workflows/android-ci.yml` verifying invariants (`verify_android_invariants.py`, `check_log_tags.py`), Python/JSON/BYOD hygiene, self-tests, and `aapt2` + `javac` Android launcher compilation.
+   - If icon/asset PNGs are tracked via Git LFS (`*.png filter=lfs`), pass `lfs: true` to `actions/checkout@v4`, select stable numeric SDK platforms (`android-[0-9][0-9]/android.jar` to avoid beta jars), and compile with `javac -source 8 -target 8 -classpath "$PLATFORM"` (never `--release 8` against `android.jar`).
+
+4. **Community Fork Audit (`>1 MB` Blob Handling)**:
+   - GitHub's `contents/` API omits `content` for files over 1 MB. Fetch large uploaded patches/archives via `download_url` (or `git/blobs/<sha>`) and diff against both the fork merge-base and current `main` before deciding whether any commits are unmerged.
+
