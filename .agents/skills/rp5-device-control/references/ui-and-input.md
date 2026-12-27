@@ -52,11 +52,12 @@ python scripts/android_ui.py --tap-and-dump 500 500
   ```
   (Or pass the full shell command via a Python `subprocess.run` list.)
 - **Multi-Table PowerShell 5.1 Output:** Chaining multiple `Select-Object` calls in one PowerShell command suppresses subsequent tables when column schemas differ. Pipe each table through `Format-Table -AutoSize | Out-String | Write-Host`.
-- **Binary Screenshot Capture in PowerShell 5.1**: Never use `adb exec-out screencap -p > shot.png` — PowerShell 5.1 redirects stdout as UTF-16LE and corrupts the PNG. Capture to device temp storage and pull instead:
+- **Binary Screenshot Capture in PowerShell 5.1**: Never use `adb exec-out screencap -p > shot.png` — PowerShell 5.1 redirects stdout as UTF-16LE and corrupts the PNG. Capture to device storage and pull instead:
   ```powershell
   adb -s <SERIAL> shell "screencap -p /data/local/tmp/shot.png"; adb -s <SERIAL> pull /data/local/tmp/shot.png <local_path>
   ```
   (Or capture directly in Python without device temp files via `Path(out).write_bytes(subprocess.check_output([adb, "-s", serial, "exec-out", "screencap", "-p"]))`.)
+- **`adb reverse` / `adb forward` Are TCP/Unix-Only (No UDP)**: Never try to tunnel Android<->PC UDP traffic (System Link / XLink Kai) over `adb reverse`. Use direct Wi-Fi LAN UDP relays instead, and on Windows disable `SIO_UDP_CONNRESET` (`sock.ioctl(0x9800000C, False)`) to prevent `WSAECONNRESET` (`10054`) on `recvfrom()` (see `directxbox-recomp/references/runtime-and-uwp.md`).
 - **`uiautomator dump` ScrollView Viewport Limit**: `uiautomator dump` only emits nodes currently materialized within the visible viewport; scroll down first when verifying bottom-of-page controls in long `ScrollView` layouts (e.g., `SetupActivity`).
 - **Screen Recording Frame Extraction Fallback (Windows-Safe Pull + Contact Sheet & FPS Strip)**:
   - **Colon-free pull path**: RP5 screen recordings in `/sdcard/Movies/` include colons (`HH:MM:SS.mp4`), which fail on Windows NTFS. Always pull each clip to an explicit colon-free filename (e.g., `clip_163951.mp4`) inside the session `scratch/` folder.
