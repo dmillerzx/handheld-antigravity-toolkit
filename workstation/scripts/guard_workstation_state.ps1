@@ -80,11 +80,11 @@ if (Test-Path $uxPath) {
 & powercfg.exe /SETDCVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PERFINCTHRESHOLD 70 | Out-Null
 & powercfg.exe /SETACVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PERFDECTHRESHOLD 40 | Out-Null
 & powercfg.exe /SETDCVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PERFDECTHRESHOLD 40 | Out-Null
-& powercfg.exe /SETACVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PERFEPP 60 | Out-Null
+& powercfg.exe /SETACVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PERFEPP 40 | Out-Null
 & powercfg.exe /SETDCVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PERFEPP 70 | Out-Null
 & powercfg.exe /SETACVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PERFINCPOL 0 | Out-Null
 & powercfg.exe /SETDCVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PERFINCPOL 0 | Out-Null
-& powercfg.exe /SETACVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PROCFREQMAX 2800 | Out-Null
+& powercfg.exe /SETACVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PROCFREQMAX 3600 | Out-Null
 & powercfg.exe /SETDCVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PROCFREQMAX 2800 | Out-Null
 & powercfg.exe /SETACVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMIN 5 | Out-Null
 & powercfg.exe /SETDCVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMIN 1 | Out-Null
@@ -140,4 +140,24 @@ if ($userProfile) {
         }
     }
 }
+
+# 9. Headless RDP Policy Guard (no continuous network detect, no unused PnP redirection)
+$tsPol = "HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services"
+if (-not (Test-Path $tsPol)) { New-Item -Path $tsPol -Force | Out-Null }
+Set-ItemProperty -Path $tsPol -Name "SelectNetworkDetect" -Value 3 -Type DWord -Force
+Set-ItemProperty -Path $tsPol -Name "fDisablePNPRedir" -Value 1 -Type DWord -Force
+Set-ItemProperty -Path $tsPol -Name "AVCHardwareEncodePreferred" -Value 0 -Type DWord -Force
+Set-ItemProperty -Path $tsPol -Name "AVC444ModePreferred" -Value 0 -Type DWord -Force
+Set-ItemProperty -Path $tsPol -Name "bEnumerateHWBeforeSW" -Value 0 -Type DWord -Force
+
+# Keep NVDisplay.ContainerLocalSystem Manual (does not affect nvlddmkm driver or CUDA/gaming)
+$nvSvc = Get-Service -Name "NVDisplay.ContainerLocalSystem"
+if ($nvSvc -and $nvSvc.StartType -ne 'Manual') {
+    Set-Service -Name "NVDisplay.ContainerLocalSystem" -StartupType Manual
+}
+
+# 10. Win 11 Recall Policy Guard (HKLM\...\Policies\Microsoft\Dsh\AllowNewsAndInterests is ACL-protected on 26H2)
+$aiPol = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI"
+if (-not (Test-Path $aiPol)) { New-Item -Path $aiPol -Force | Out-Null }
+Set-ItemProperty -Path $aiPol -Name "DisableAIDataAnalysis" -Value 1 -Type DWord -Force
 

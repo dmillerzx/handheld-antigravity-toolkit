@@ -113,6 +113,7 @@ Microsoft Gaming Services (`GamingServices`, `GamingServicesNet`) automatically 
 - **Registry Start Type**: Force `GamingServices` and `GamingServicesNet` to `Start = 3` (Manual) in `HKLM:\SYSTEM\CurrentControlSet\Services\GamingServices` and `GamingServicesNet`. Do **not** set `Start = 4` (Disabled) or `Stop-Process -Force` on `gamingservices.exe` — Windows `StateRepository` treats a disabled/crashed `WIN32_PACKAGED_PROCESS` as broken and automatically reinstalls it (`Event 7045`) back to `Automatic` (`Start = 2`).
 - **Scheduled Task**: Disable `\Microsoft\XblGameSave\XblGameSaveTask`.
 - **COM Helper Termination**: Kill `XboxPcAppFT.exe` and gracefully `Stop-Service` on `GamingServicesNet`, `GamingServices`, `XboxService`, `XblAuthManager`, `XblGameSave`, and `XboxNetApiSvc`. (To remove the ETW-triggered service permanently if Xbox/Store games are unused, uninstall the `Microsoft.GamingServices` Appx package.)
+- **Current Host State (2026-12-27):** `Microsoft.GamingServices` (`39.120.8001.0`, not provisioned) was removed via `Remove-AppxPackage -AllUsers` because ETW repeatedly re-woke `GamingServices`/`GamingServicesNet`/`XblAuthManager` even after `guard_workstation_state.ps1` stopped them. Both services are gone and Xbox services stay `Stopped / Manual`. Reinstall if ever needed: `winget install 9MWPM2CQNLHN`.
 
 ```powershell
 # Force registry start type to Manual (3) and stop gracefully
