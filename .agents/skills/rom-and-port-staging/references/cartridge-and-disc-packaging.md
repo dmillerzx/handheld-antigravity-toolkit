@@ -178,6 +178,13 @@ NKIT formats (`.nkit.iso`, `.nkit.gcz`, `.nkit.rvz`) strip partition garbage dat
    npx dolphin-tool convert -i "<clean_dump>.iso" -o "<target>.rvz" -f rvz -c zstd -l 5 -b 131072
    ```
 3. **Purge Defective NKITs**: Delete obsolete `.nkit.*` files once clean RVZ images are staged.
+4. **Fast Local `DolphinTool.exe` Discovery & Mod Verification:**
+   - Do **not** run recursive `C:\` or `AppData` scans for `DolphinTool.exe`. Check the cached `npx` binary first:
+     ```powershell
+     (Get-ChildItem "$env:LOCALAPPDATA\npm-cache\_npx\*\node_modules\@emmercm\dolphin-tool-win32-x64\dist\DolphinTool.exe" -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+     ```
+   - Invoke `DolphinTool.exe convert -i <in> -o <out>.rvz -f rvz -c zstd -l 5 -b 131072`, then confirm with `header` and `verify`. On patched community mods/hacks (e.g., *MKWDX 10.5*, *Soulcalibur II Plus*), `Severity: Low` warnings (`update partition is missing`, `DATA partition is not correctly signed`, `unusual size`) are expected — treat as valid when `Convert rc=0`, `Block Size: 131072` / `Zstandard` / `Level: 5` / expected `Game ID` match, and zero `Medium`/`High` read errors occur.
+   - Skip active browser downloads (`.crdownload` / `.part`) in `%USERPROFILE%\Downloads` until Chrome/browser finalizes the filename.
 
 ---
 
@@ -187,6 +194,7 @@ When deploying major community modifications (such as *Mario Kart Wii Deluxe X*)
 1. **Disc Payload Staging**: Deploy `.wbfs` or `.rvz` directly to `<Drive>:\Games\Nintendo - Wii\Mario Kart Wii Deluxe X -Blue Edition-.wbfs`.
 2. **Telemetry & Settings Sync**: Pulsar custom track settings, cup unlocks, and ghost telemetry reside at `/sdcard/Android/data/org.dolphinemu.dolphinemu/files/Wii/shared2/Pulsar/deluxeX/Settings.pul`.
 3. **Dolphin Mirror**: Always sync `/sdcard/.../Pulsar/deluxeX/` to `<Drive>:\Dolphin Settings\Wii\shared2\Pulsar\deluxeX\` to preserve player records across platforms.
+4. **ES-DE Gamelist Migration (Preserve Playtime):** On RP5, ES-DE gamelists live under `/sdcard/ES-DE/gamelists/<system>/gamelist.xml` (not `/storage/<SD_ID>/ES-DE/`). When upgrading a mod version or converting `.wbfs` → `.rvz` (e.g., MKWDX 10.0 → 10.5), update `<path>` and `<name>` in BOM-free UTF-8 while preserving existing `<playcount>`, `<playtime>`, and `<lastplayed>` values, and remove the prior ROM only after confirming byte-exact size of the new `.rvz` on `/storage/<SD_ID>/ROMs/<system>/`.
 
 ---
 

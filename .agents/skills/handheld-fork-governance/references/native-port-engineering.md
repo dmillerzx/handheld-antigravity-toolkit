@@ -324,3 +324,7 @@ When wiring a C++ background-thread HTTP/HTTPS callback (e.g., `pack_download_se
 
 2. **Avoid Shader-Gen Header `DEPENDS` (`outrun2-decomp`)**:
    - Before editing Vulkan headers in `outrun2-decomp`, check `android/CMakeLists.txt` `compile_vulkan_shaders.py` `DEPENDS`. Modifying `src/render/vulkan/vk_context.hpp` triggers a ~30-minute full SPIR-V shader regeneration; keep Android-only Vulkan guards, mutexes, and startup breadcrumbs in `.cpp` files (`vk_context.cpp`, `vk_d3d9.cpp`) using file-static helpers to preserve ~20s incremental NDK builds.
+
+3. **ARM Mali MSAA Sample-Count & Vulkan Sampler Fallbacks (`outrun2-decomp` `#8`)**:
+   - ARM Mali-G57/Mali-G77 GPUs commonly omit `VK_SAMPLE_COUNT_2_BIT` (`2x MSAA`, exposing only `1x`/`4x`). On Android ports whose shared video backend defaults `msaa2_=true`, always intersect `framebufferColorSampleCounts & framebufferDepthSampleCounts & framebufferStencilSampleCounts` and call `set_msaa_available(...)` + `set_transparency_sample_available(...)` before `attach()` (and log supported sample bits in `[vk-init]`/`[vk-video]`).
+   - Add an Android `1x` fallback (log once) in `begin_frame()` instead of throwing when a persisted `options.ini` requests an unsupported sample count, and guard `VK_SAMPLER_ADDRESS_MODE_MIRROR_CLAMP_TO_EDGE` and `VK_EXT_custom_border_color` with runtime fallbacks instead of throwing on mobile Vulkan drivers.

@@ -41,10 +41,23 @@ python scripts/android_ui.py --tap-and-dump 500 500
 - **Python Import Note**: `AndroidUIAutomator.find_all(...)` invokes `dump_hierarchy()` internally with keyword filters; when scanning an already-dumped XML `root`, use `[UIElement(n) for n in root.iter("node")]`.
 - **PowerShell Multi-Line Execution**: When running custom UI-automation scripts from PowerShell 5.1, write a temporary `.py` script (and run `python -u <script>.py`) rather than inline `python -c "..."` strings containing `|` or nested quotes.
 - **PowerShell `adb shell` Quoting**: Avoid multiline PowerShell here-strings containing `$(...)` or nested double quotes passed directly to `adb shell` (causes `syntax error: unexpected '('` or `no closing quote` in Android `sh`). Use simple single-quoted one-liners chained with `;` in PowerShell instead.
+- **PowerShell 5.1 `adb shell` Regex Alternation Hang (`grep -E "A|B"`):** PowerShell 5.1 strips inner double quotes when marshalling arguments to `adb.exe`, turning `adb shell 'grep -E "A|B" /path/log'` into `grep -E A | B /path/log` inside Android `sh` — causing `grep -E A` to block forever on `stdin` while `B` fails with `inaccessible or not found`. Never pass regex `|` alternation inside `adb shell`; pipe raw output into local PowerShell `Select-String` instead:
+  ```powershell
+  .\platform-tools\adb.exe -s <SERIAL> shell 'cat /sdcard/.../app.log' | Select-String -Pattern 'ABI|XMV|fault|ERROR|FATAL'
+  .\platform-tools\adb.exe -s <SERIAL> shell 'dumpsys power' | Select-String -Pattern 'mWakefulness=|mHoldingDisplaySuspendBlocker='
+  ```
+- **Hyphenated / Spaced Remote Paths in `adb shell` (PS 5.1):** PowerShell 5.1 strips inner double quotes when passing arguments to `adb.exe`, turning filenames containing spaces and hyphens (e.g., `Mario Kart Wii Deluxe X -Blue Edition-.wbfs`) into bogus flags (`rm: Unknown option 'Blue'`). Always pass `--` and wrap the remote path in single quotes inside double quotes:
+  ```powershell
+  .\platform-tools\adb.exe -s <SERIAL> shell rm -f -- "'/storage/<SD_ID>/ROMs/wii/Mario Kart Wii Deluxe X -Blue Edition-.wbfs'"
+  ```
+  (Or pass the full shell command via a Python `subprocess.run` list.)
+- **Multi-Table PowerShell 5.1 Output:** Chaining multiple `Select-Object` calls in one PowerShell command suppresses subsequent tables when column schemas differ. Pipe each table through `Format-Table -AutoSize | Out-String | Write-Host`.
 - **Binary Screenshot Capture in PowerShell 5.1**: Never use `adb exec-out screencap -p > shot.png` — PowerShell 5.1 redirects stdout as UTF-16LE and corrupts the PNG. Capture to device temp storage and pull instead:
   ```powershell
   adb -s <SERIAL> shell "screencap -p /data/local/tmp/shot.png"; adb -s <SERIAL> pull /data/local/tmp/shot.png <local_path>
   ```
+  (Or capture directly in Python without device temp files via `Path(out).write_bytes(subprocess.check_output([adb, "-s", serial, "exec-out", "screencap", "-p"]))`.)
+- **`uiautomator dump` ScrollView Viewport Limit**: `uiautomator dump` only emits nodes currently materialized within the visible viewport; scroll down first when verifying bottom-of-page controls in long `ScrollView` layouts (e.g., `SetupActivity`).
 - **Screen Recording Frame Extraction Fallback (Windows-Safe Pull + Contact Sheet & FPS Strip)**:
   - **Colon-free pull path**: RP5 screen recordings in `/sdcard/Movies/` include colons (`HH:MM:SS.mp4`), which fail on Windows NTFS. Always pull each clip to an explicit colon-free filename (e.g., `clip_163951.mp4`) inside the session `scratch/` folder.
   - **OpenCV + PIL triage** (when `read_file` reports `[video ...; omitted: unavailable]` and `ffmpeg`/`ffprobe` are absent): extract (1) a 4×4 full-frame **contact sheet** with timestamp labels (scenes, particles, respawns, skyboxes, seams) and (2) a **0.5s zoomed top-left FPS overlay strip** (top `8%` height × left `35%` width) to pinpoint transient dips to the half-second, then inspect both PNGs with `read_file`.
@@ -157,13 +170,13 @@ When authoring or executing ADB UI automation scripts:
    ```
 
 2. **Mandatory Focus Preflight Assertion**:
-   Always assert foreground focus before sending controller inputs or taking verification screenshots to eliminate false-positive test passes on stale background apps:
+   Always assert foreground focus before sending controller inputs or taking verification screenshots to eliminate false-positive test passes on stale background apps. Check `mFocusedApp` alongside `mCurrentFocus` because the Retroid Floating Sidebar (`com.rp.settings`) can hold `mCurrentFocus` while the target game is active in `mFocusedApp` and receiving kernel `evdev` input:
    ```python
    def launch_and_verify_focus(package, component, timeout=5):
        run_adb(["shell", f"am start -n {component}"])
        start = time.time()
        while time.time() - start < timeout:
-           focus = run_adb(["shell", "dumpsys window | grep mCurrentFocus"]).stdout
+           focus = run_adb(["shell", "dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'"]).stdout
            if package in focus:
                return True
            time.sleep(0.5)
