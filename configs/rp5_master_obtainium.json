@@ -212,16 +212,17 @@
       "url": "https://github.com/dmillerzx/outrun2-decomp",
       "author": "dmillerzx",
       "name": "OutRun 2006: Coast 2 Coast",
-      "installedVersion": "v1.1.10-preview",
-      "latestVersion": "v1.1.10-preview",
+      "installedVersion": "v1.1.11-preview",
+      "latestVersion": "v1.1.11-preview",
       "preferredApkIndex": 0,
-      "additionalSettings": "{\"includePrereleases\":false,\"fallbackToOlderReleases\":true,\"filterReleaseTitlesByRegEx\":\"\",\"filterReleaseNotesByRegEx\":\"\",\"verifyLatestTag\":false,\"sortMethodChoice\":\"date\",\"useLatestAssetDateAsReleaseDate\":false,\"releaseTitleAsVersion\":false,\"trackOnly\":false,\"versionExtractionRegEx\":\"\",\"matchGroupToUse\":\"\",\"versionDetection\":true,\"releaseDateAsVersion\":false,\"useVersionCodeAsOSVersion\":false,\"apkFilterRegEx\":\"outrun2-c2c-android-.*\\\\.apk$\",\"invertAPKFilter\":false,\"autoApkFilterByArch\":true,\"minimumUpdateAgeDays\":\"\",\"appName\":\"OutRun 2006: Coast 2 Coast\",\"appAuthor\":\"dmillerzx\",\"shizukuPretendToBeGooglePlay\":false,\"allowInsecure\":false,\"allowedSigningCertHashes\":\"\",\"exemptFromBackgroundUpdates\":false,\"skipUpdateNotifications\":false,\"about\":\"OutRun 2006 Coast 2 Coast (Android Native Port)\",\"refreshBeforeDownload\":false,\"includeZips\":false,\"zippedApkFilterRegEx\":\"\",\"includeTarballs\":false,\"tarballedApkFilterRegEx\":\"\",\"GHReqPrefix\":\"\"}",
+      "additionalSettings": "{\"includePrereleases\": false, \"fallbackToOlderReleases\": true, \"filterReleaseTitlesByRegEx\": \"\", \"filterReleaseNotesByRegEx\": \"\", \"verifyLatestTag\": false, \"sortMethodChoice\": \"date\", \"useLatestAssetDateAsReleaseDate\": false, \"releaseTitleAsVersion\": false, \"trackOnly\": false, \"versionExtractionRegEx\": \"\", \"matchGroupToUse\": \"\", \"versionDetection\": true, \"releaseDateAsVersion\": false, \"useVersionCodeAsOSVersion\": false, \"apkFilterRegEx\": \"(app-release|outrun2-c2c-android-.*)\\\\.apk$\", \"invertAPKFilter\": false, \"autoApkFilterByArch\": true, \"minimumUpdateAgeDays\": \"\", \"appName\": \"OutRun 2006: Coast 2 Coast\", \"appAuthor\": \"dmillerzx\", \"shizukuPretendToBeGooglePlay\": false, \"allowInsecure\": false, \"allowedSigningCertHashes\": \"\", \"exemptFromBackgroundUpdates\": false, \"skipUpdateNotifications\": false, \"about\": \"OutRun 2006 Coast 2 Coast (Android Native Port)\", \"refreshBeforeDownload\": false, \"includeZips\": false, \"zippedApkFilterRegEx\": \"\", \"includeTarballs\": false, \"tarballedApkFilterRegEx\": \"\", \"GHReqPrefix\": \"\"}",
       "categories": [
         "Port"
       ],
       "allowIdChange": false,
       "overrideSource": "GitHub",
-      "apkUrls": "[]"
+      "apkUrls": "[[\"app-release.apk\", \"https://github.com/dmillerzx/outrun2-decomp/releases/download/v1.1.11-preview/app-release.apk\"]]",
+      "otherAssetUrls": "[[\"app-release.apk.sha256\", \"https://github.com/dmillerzx/outrun2-decomp/releases/download/v1.1.11-preview/app-release.apk.sha256\"]]"
     },
     {
       "id": "com.fexed.spacecadetpinball",
@@ -484,10 +485,10 @@
       "url": "https://github.com/dmillerzx/SymphonyRecomp-Ultimate-Android",
       "author": "dmillerzx",
       "name": "SymphonyRecomp Ultimate",
-      "installedVersion": "v0.14.17",
-      "latestVersion": "v0.14.17",
-      "apkUrls": "[[\"SymphonyRecomp-Ultimate-v0.14.17-Android.apk\", \"https://github.com/dmillerzx/SymphonyRecomp-Ultimate-Android/releases/download/v0.14.17/SymphonyRecomp-Ultimate-v0.14.17-Android.apk\"]]",
-      "otherAssetUrls": "[[\"SymphonyRecomp-Ultimate-v0.14.17-Android.apk.sha256\", \"https://github.com/dmillerzx/SymphonyRecomp-Ultimate-Android/releases/download/v0.14.17/SymphonyRecomp-Ultimate-v0.14.17-Android.apk.sha256\"]]",
+      "installedVersion": "v0.14.18",
+      "latestVersion": "v0.14.18",
+      "apkUrls": "[[\"com.blacklabelhq.sotn-Signed.apk\", \"https://github.com/dmillerzx/SymphonyRecomp-Ultimate-Android/releases/download/v0.14.18/com.blacklabelhq.sotn-Signed.apk\"]]",
+      "otherAssetUrls": "[[\"com.blacklabelhq.sotn-Signed.apk.sha256\", \"https://github.com/dmillerzx/SymphonyRecomp-Ultimate-Android/releases/download/v0.14.18/com.blacklabelhq.sotn-Signed.apk.sha256\"]]",
       "preferredApkIndex": 0,
       "additionalSettings": "{\"includePrereleases\": false, \"includeDrafts\": false, \"fallbackToOlderReleases\": true, \"filterReleaseTitlesByRegEx\": \"\", \"invertReleaseTitlesFilter\": false, \"filterReleaseNotesByRegEx\": \"\", \"invertReleaseNotesFilter\": false, \"verifyLatestTag\": false, \"sortMethodChoice\": \"date\", \"useLatestAssetDateAsReleaseDate\": false, \"releaseTitleAsVersion\": false, \"versionExtractionRegEx\": \"\", \"matchGroupToUse\": \"\", \"versionDetection\": true, \"releaseDateAsVersion\": false, \"useVersionCodeAsOSVersion\": false, \"apkFilterRegEx\": \"\\\\.apk$\", \"invertAPKFilter\": false, \"autoApkFilterByArch\": true, \"includeZips\": false, \"zippedApkFilterRegEx\": \"\", \"includeTarballs\": false, \"tarballedApkFilterRegEx\": \"\", \"minimumUpdateAgeDays\": \"\", \"exemptFromBackgroundUpdates\": false, \"skipUpdateNotifications\": false, \"refreshBeforeDownload\": false, \"detectionDateAsReleaseDate\": false, \"trackOnly\": false, \"appName\": \"SymphonyRecomp Ultimate\", \"appAuthor\": \"dmillerzx\", \"installerMode\": \"\", \"shizukuPretendToBeGooglePlay\": false, \"allowInsecure\": false, \"allowedSigningCertHashes\": \"\", \"about\": \"Castlevania: Symphony of the Night Ultimate v1.5 Static Recompilation (Android Port)\", \"GHReqPrefix\": \"\"}",
       "lastUpdateCheck": 1798229018033955,
@@ -558,16 +559,17 @@
       "url": "https://github.com/dmillerzx/SSX3RecompAndroid",
       "author": "dmillerzx",
       "name": "SSX 3",
-      "installedVersion": "0.2.9",
-      "latestVersion": "0.2.9",
-      "apkUrls": "[[\"ssx3-android-0.2.9.apk\", \"https://github.com/dmillerzx/SSX3RecompAndroid/releases/download/android-v0.2.9/ssx3-android-0.2.9.apk\"]]",
+      "installedVersion": "0.2.10",
+      "latestVersion": "0.2.10",
+      "apkUrls": "[[\"ssx3-release.apk\", \"https://github.com/dmillerzx/SSX3RecompAndroid/releases/download/android-v0.2.10/ssx3-release.apk\"]]",
       "preferredApkIndex": 0,
-      "additionalSettings": "{\"includePrereleases\": false, \"fallbackToOlderReleases\": true, \"apkFilterRegEx\": \"ssx3-android-.*\\\\.apk$\", \"versionDetection\": true, \"versionExtractionRegEx\": \"([0-9]+\\\\.[0-9]+\\\\.[0-9]+)\", \"appName\": \"SSX 3\", \"appAuthor\": \"dmillerzx\", \"about\": \"SSX 3 (Original Xbox PAL) Native Static Recompilation\"}",
+      "additionalSettings": "{\"includePrereleases\": false, \"fallbackToOlderReleases\": true, \"apkFilterRegEx\": \"(ssx3-release|ssx3-android-.*)\\\\.apk$\", \"versionDetection\": true, \"versionExtractionRegEx\": \"([0-9]+\\\\.[0-9]+\\\\.[0-9]+)\", \"appName\": \"SSX 3\", \"appAuthor\": \"dmillerzx\", \"about\": \"SSX 3 (Original Xbox PAL) Native Static Recompilation\"}",
       "categories": [
         "Port"
       ],
       "allowIdChange": false,
-      "overrideSource": "GitHub"
+      "overrideSource": "GitHub",
+      "otherAssetUrls": "[[\"ssx3-release.apk.sha256\", \"https://github.com/dmillerzx/SSX3RecompAndroid/releases/download/android-v0.2.10/ssx3-release.apk.sha256\"]]"
     },
     {
       "id": "com.droiddeck.launcher",
@@ -590,16 +592,17 @@
       "url": "https://github.com/dmillerzx/timesplitters-collection",
       "author": "dmillerzx",
       "name": "TimeSplitters Collection",
-      "installedVersion": "v0.1.8-rp5",
-      "latestVersion": "v0.1.8-rp5",
-      "apkUrls": "[[\"ts_collection_android.apk\", \"https://github.com/dmillerzx/timesplitters-collection/releases/download/v0.1.8-rp5/ts_collection_android.apk\"]]",
+      "installedVersion": "v0.1.9-rp5",
+      "latestVersion": "v0.1.9-rp5",
+      "apkUrls": "[[\"ts_collection_android.apk\", \"https://github.com/dmillerzx/timesplitters-collection/releases/download/v0.1.9-rp5/ts_collection_android.apk\"]]",
       "preferredApkIndex": 0,
       "additionalSettings": "{\"includePrereleases\": true, \"fallbackToOlderReleases\": true, \"filterReleaseTitlesByRegEx\": \"\", \"filterReleaseNotesByRegEx\": \"\", \"verifyLatestTag\": false, \"sortMethodChoice\": \"date\", \"useLatestAssetDateAsReleaseDate\": false, \"releaseTitleAsVersion\": false, \"trackOnly\": false, \"versionExtractionRegEx\": \"\", \"matchGroupToUse\": \"\", \"versionDetection\": true, \"releaseDateAsVersion\": false, \"useVersionCodeAsOSVersion\": false, \"apkFilterRegEx\": \"ts_collection_android\\\\.apk$\", \"invertAPKFilter\": false, \"autoApkFilterByArch\": true, \"minimumUpdateAgeDays\": \"\", \"appName\": \"TimeSplitters Collection\", \"appAuthor\": \"dmillerzx\", \"shizukuPretendToBeGooglePlay\": false, \"allowInsecure\": false, \"allowedSigningCertHashes\": \"\", \"exemptFromBackgroundUpdates\": false, \"skipUpdateNotifications\": false, \"about\": \"TimeSplitters 2 & Future Perfect Native Static Recompilation (Very Early Alpha, Android / RP5)\", \"refreshBeforeDownload\": false, \"includeZips\": false, \"zippedApkFilterRegEx\": \"\", \"includeTarballs\": false, \"tarballedApkFilterRegEx\": \"\", \"GHReqPrefix\": \"\"}",
       "categories": [
         "Port"
       ],
       "allowIdChange": false,
-      "overrideSource": "GitHub"
+      "overrideSource": "GitHub",
+      "otherAssetUrls": "[[\"ts_collection_android.apk.sha256\", \"https://github.com/dmillerzx/timesplitters-collection/releases/download/v0.1.9-rp5/ts_collection_android.apk.sha256\"]]"
     }
   ]
 }
