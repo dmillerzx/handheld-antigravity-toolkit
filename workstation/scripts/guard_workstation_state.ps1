@@ -150,6 +150,27 @@ Set-ItemProperty -Path $tsPol -Name "AVCHardwareEncodePreferred" -Value 0 -Type 
 Set-ItemProperty -Path $tsPol -Name "AVC444ModePreferred" -Value 0 -Type DWord -Force
 Set-ItemProperty -Path $tsPol -Name "bEnumerateHWBeforeSW" -Value 0 -Type DWord -Force
 
+# Preserve macOS/RDP Remote Audio microphone passthrough across reboots and updates
+$rdpTcp = "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp"
+if (Test-Path $rdpTcp) {
+    Set-ItemProperty -Path $rdpTcp -Name "fDisableAudioCapture" -Value 0 -Type DWord -Force
+}
+$micConsent = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone"
+if (Test-Path $micConsent) {
+    Set-ItemProperty -Path $micConsent -Name "Value" -Value "Allow" -Type String -Force
+}
+foreach ($coreAudioSvc in @("AudioEndpointBuilder", "Audiosrv", "TermService")) {
+    $caSvc = Get-Service -Name $coreAudioSvc -ErrorAction SilentlyContinue
+    if ($caSvc) {
+        if ($caSvc.StartType -ne 'Automatic') {
+            Set-Service -Name $coreAudioSvc -StartupType Automatic -ErrorAction SilentlyContinue
+        }
+        if ($caSvc.Status -ne 'Running') {
+            Start-Service -Name $coreAudioSvc -ErrorAction SilentlyContinue
+        }
+    }
+}
+
 # Keep NVDisplay.ContainerLocalSystem Manual (does not affect nvlddmkm driver or CUDA/gaming)
 $nvSvc = Get-Service -Name "NVDisplay.ContainerLocalSystem"
 if ($nvSvc -and $nvSvc.StartType -ne 'Manual') {
