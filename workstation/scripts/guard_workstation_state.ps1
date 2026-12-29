@@ -75,22 +75,22 @@ if (Test-Path $uxPath) {
 & powercfg.exe /SETACVALUEINDEX SCHEME_CURRENT SUB_SLEEP RTCWAKE 0 | Out-Null
 & powercfg.exe /SETDCVALUEINDEX SCHEME_CURRENT SUB_SLEEP RTCWAKE 0 | Out-Null
 
-# Processor Power Management (quiet-fan tuning)
-& powercfg.exe /SETACVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PERFINCTHRESHOLD 65 | Out-Null
+# Processor Power Management (vertical-stand headless quiet-performance tuning, updated 2026-12-27)
+& powercfg.exe /SETACVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PERFINCTHRESHOLD 45 | Out-Null
 & powercfg.exe /SETDCVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PERFINCTHRESHOLD 70 | Out-Null
 & powercfg.exe /SETACVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PERFDECTHRESHOLD 40 | Out-Null
 & powercfg.exe /SETDCVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PERFDECTHRESHOLD 40 | Out-Null
-& powercfg.exe /SETACVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PERFEPP 40 | Out-Null
+& powercfg.exe /SETACVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PERFEPP 30 | Out-Null
 & powercfg.exe /SETDCVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PERFEPP 70 | Out-Null
 & powercfg.exe /SETACVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PERFINCPOL 0 | Out-Null
 & powercfg.exe /SETDCVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PERFINCPOL 0 | Out-Null
-& powercfg.exe /SETACVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PROCFREQMAX 3600 | Out-Null
+& powercfg.exe /SETACVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PROCFREQMAX 4200 | Out-Null
 & powercfg.exe /SETDCVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PROCFREQMAX 2800 | Out-Null
 & powercfg.exe /SETACVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMIN 5 | Out-Null
 & powercfg.exe /SETDCVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMIN 1 | Out-Null
 & powercfg.exe /SETACVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR SYSCOOLPOL 0 | Out-Null
 & powercfg.exe /SETDCVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR SYSCOOLPOL 0 | Out-Null
-& powercfg.exe /SETACVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PERFINCTIME 2 | Out-Null
+& powercfg.exe /SETACVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PERFINCTIME 1 | Out-Null
 & powercfg.exe /SETDCVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PERFINCTIME 2 | Out-Null
 & powercfg.exe /SETACVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMAX 100 | Out-Null
 & powercfg.exe /SETDCVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMAX 100 | Out-Null
@@ -116,6 +116,21 @@ if ($dpstScript -and (Test-Path $dpstScript)) {
 $dcPolicy = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection"
 if (-not (Test-Path $dcPolicy)) { New-Item -Path $dcPolicy -Force | Out-Null }
 Set-ItemProperty -Path $dcPolicy -Name "AllowTelemetry" -Value 0 -Type DWord -Force
+
+foreach ($telTask in @(
+    @{ Path = '\Microsoft\Windows\Customer Experience Improvement Program\'; Name = 'Consolidator' },
+    @{ Path = '\Microsoft\Windows\Customer Experience Improvement Program\'; Name = 'UsbCeip' },
+    @{ Path = '\Microsoft\Windows\Application Experience\'; Name = 'MareBackup' },
+    @{ Path = '\Microsoft\Windows\Application Experience\'; Name = 'Microsoft Compatibility Appraiser Exp' },
+    @{ Path = '\Microsoft\Windows\Application Experience\'; Name = 'StartupAppTask' },
+    @{ Path = '\Microsoft\Windows\Feedback\Siuf\'; Name = 'DmClient' },
+    @{ Path = '\Microsoft\Windows\Feedback\Siuf\'; Name = 'DmClientOnScenarioDownload' }
+)) {
+    $tObj = Get-ScheduledTask -TaskPath $telTask.Path -TaskName $telTask.Name -ErrorAction SilentlyContinue
+    if ($tObj -and $tObj.State -ne 'Disabled') {
+        Disable-ScheduledTask -TaskPath $telTask.Path -TaskName $telTask.Name -ErrorAction SilentlyContinue | Out-Null
+    }
+}
 
 # 7. Logi Options+ Agent Spin Guard (kill runaway agent and restart service if averaging >15% of a core after >10m uptime)
 foreach ($logiAgent in @(Get-Process -Name "logioptionsplus_agent")) {
@@ -181,4 +196,23 @@ if ($nvSvc -and $nvSvc.StartType -ne 'Manual') {
 $aiPol = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI"
 if (-not (Test-Path $aiPol)) { New-Item -Path $aiPol -Force | Out-Null }
 Set-ItemProperty -Path $aiPol -Name "DisableAIDataAnalysis" -Value 1 -Type DWord -Force
+
+# 11. Headless Workstation Service Guard (2026-12-27)
+# Keep unused headless/telemetry/disabled-hardware services at Manual (do not force-stop if user starts on demand).
+# Explicitly preserved Auto/active: TermService, sshd, OpenVPNService*, WSLService, WslInstaller, WSearch, SysMain, CoworkVMService, BoxUpdateSvc, LogiSyncStub.
+foreach ($hSvcName in @(
+    'SessionSvc', 'WbioSrvc', 'StiSvc', 'TISmartAmpService', 'cplspcon',
+    'IntelAudioService', 'NVWMI', 'WSAIFabricSvc', 'whesvc',
+    'WMIRegistrationService', 'jhi_service', 'igfxCUIService2.0.0.0',
+    'TrkWks', 'GameInputRedistService'
+)) {
+    $hSvc = Get-Service -Name $hSvcName -ErrorAction SilentlyContinue
+    if ($hSvc -and $hSvc.StartType -ne 'Manual') {
+        Set-Service -Name $hSvcName -StartupType Manual -ErrorAction SilentlyContinue
+    }
+}
+$igsReg = 'HKLM:\SYSTEM\CurrentControlSet\Services\IntelGraphicsSoftwareService'
+if (Test-Path $igsReg) {
+    Set-ItemProperty -Path $igsReg -Name 'Start' -Value 3 -Type DWord -Force -ErrorAction SilentlyContinue
+}
 

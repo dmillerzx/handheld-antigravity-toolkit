@@ -73,7 +73,7 @@ Stop-Process -Name PhoneExperienceHost -Force -ErrorAction SilentlyContinue
 
 ### Additional Preserved Services, Startup & Downloads Boundaries
 - **PRESERVE**: Keep `BoxUpdateSvc` and `LogiSyncStub` untouched (do not move to `Manual`).
-- **SUPPRESS AT LOGON**: `DingTalklite` and `OpenVPN-GUI` are removed from `HKCU:\Software\Microsoft\Windows\CurrentVersion\Run` (reversible backup in `%LOCALAPPDATA%\WorkstationTuning\Startup_Backup\run_removed_2026-12-20.json`).
+- **SUPPRESS AT LOGON**: `DingTalklite` (`run_removed_2026-12-20.json`) and `com.squirrel.slack.slack` (`run_removed_2026-12-27.json`) are removed from `HKCU:\Software\Microsoft\Windows\CurrentVersion\Run` (reversible backups in `%LOCALAPPDATA%\WorkstationTuning\Startup_Backup\`). `OpenVPN-GUI` is **kept** active (user uses OpenVPN).
 - **Downloads Organization Boundary**: Never delete files in `%USERPROFILE%\Downloads`, and never move or modify game downloads (ROMs, APKs, decomps, `XBVault`), `.torrent` files, or torrent folders. Only organize non-game, non-torrent loose files into the existing `Documents\`, `Installers\`, and `Media\` subfolders.
 
 ---
@@ -168,6 +168,9 @@ Set-ItemProperty -Path $edgePolicy -Name "BackgroundModeEnabled" -Value 0 -Type 
    - When `GitHub.cli` lags on `winget`, verify `cli/cli` latest release via GitHub API and install the SHA256-verified official MSI (`gh_<ver>_windows_amd64.msi`) directly.
 5. **Stopping Already-Running Scheduled Tasks**:
    - `Disable-ScheduledTask` prevents future triggers but does not terminate already-running instances (e.g., `Microsoft_MKC_Logon_Task_ipoint.exe` / `itype.exe`). Follow with `Stop-ScheduledTask` and `Stop-Process` when `State` remains `Running`.
+6. **Packaged Service `StartType` & Hanging `Stop-Service`**:
+   - Packaged `WindowsApps` services (e.g., `IntelGraphicsSoftwareService`) can ignore `Set-Service -StartupType Manual`; write `Start = 3` (`DWORD`) directly under `HKLM:\SYSTEM\CurrentControlSet\Services\<Name>` (takes effect on next boot/SCM reload).
+   - `Stop-Service` can hang on vendor display helpers (e.g., `igfxCUIService2.0.0.0`); prefer `sc.exe stop <Name>` with a short wait so automation does not block.
 
 ---
 

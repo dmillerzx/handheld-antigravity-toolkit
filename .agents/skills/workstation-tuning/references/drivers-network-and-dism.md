@@ -123,8 +123,9 @@ When transferring multi-hundred-gigabyte media collections across 2.5GbE/1GbE LA
    - Runs `workstation/scripts/weekly_maintenance.ps1` Sundays at 03:00 as `SYSTEM` to prune temp files (`>7 days`, with bottom-up empty directory cleanup) and run `DISM /StartComponentCleanup` when `PendingReboot` is `False`. Because it runs as `SYSTEM`, it enumerates `C:\Users\*\AppData\Local\Temp` rather than `$env:LOCALAPPDATA\Temp` (which resolves to `systemprofile`).
 4. **Quiet-Fan vs. Headless `Balanced` Power Profile (`381b4222-f694-41f0-9685-ff5bb260df2e`)**:
    - Quiet-fan baseline (2.80 GHz): `workstation/configs/balanced_quiet_fan.pow` (`PROCFREQMAX`=`2800 MHz`, `PERFEPP` AC=`60%` / DC=`70%`). Pre-fix snapshot: `balanced_quiet_fan_pre_boost_fix.pow`.
-   - Active headless profile (3.60 GHz AC, updated 2026-12-27): `workstation/configs/balanced_headless_3600mhz.pow` (`PROCFREQMAX` AC=`3600 MHz` / DC=`2800 MHz`, `PERFEPP` AC=`40%` / DC=`70%`, `SYSCOOLPOL`=`0` Passive, `PROCTHROTTLEMAX`=`100%`, `PERFBOOSTMODE`=`3`).
-   - **Revert to quiet-fan 2.80 GHz baseline** (if fan noise rises): run `powercfg /SETACVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PROCFREQMAX 2800; powercfg /SETACVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PERFEPP 60; powercfg /SETACTIVE SCHEME_CURRENT` and revert the same two values in `workstation/scripts/guard_workstation_state.ps1` (otherwise the 4h guard reapplies 3600/40).
+   - Previous headless profile (3.60 GHz AC): `workstation/configs/balanced_headless_3600mhz_pre_4200.pow` (`PROCFREQMAX` AC=`3600 MHz`, `PERFEPP` AC=`40%`, `PERFINCTHRESHOLD` AC=`65%`, `PERFINCTIME`=`2`).
+   - Active vertical-stand headless profile (4.20 GHz AC, updated 2026-12-27): `workstation/configs/balanced_headless_4200mhz_optimized.pow` (`PROCFREQMAX` AC=`4200 MHz` / DC=`2800 MHz`, `PERFEPP` AC=`30%` / DC=`70%`, `PERFINCTHRESHOLD` AC=`45%`, `PERFINCTIME` AC=`1`, `SYSCOOLPOL`=`0` Passive, `PROCTHROTTLEMAX`=`100%`, `PERFBOOSTMODE`=`3`, BIOS `ThermalManagement`=`Optimized`).
+   - **Revert to quiet-fan 2.80 GHz baseline** (if fan noise rises): run `powercfg /SETACVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PROCFREQMAX 2800; powercfg /SETACVALUEINDEX SCHEME_CURRENT SUB_PROCESSOR PERFEPP 60; powercfg /SETACTIVE SCHEME_CURRENT` and revert the same two values in `workstation/scripts/guard_workstation_state.ps1` (otherwise the 4h guard reapplies 4200/30).
    - **Setting Interaction**: `PERFBOOSTMODE = 0` (Disabled) + `PROCTHROTTLEMAX = 99%` locks the i7-11800H to its 2.30 GHz base clock and makes `PROCFREQMAX` unreachable; use `PERFBOOSTMODE = 3` + `PROCTHROTTLEMAX = 100%` whenever capping boost via `PROCFREQMAX`.
    - **Persistence Invariant**: Never tune only in the Power Options GUI—always update `workstation/scripts/guard_workstation_state.ps1` and re-export `workstation/configs/balanced_quiet_fan.pow` so `WorkstationTuning_Guard` does not revert changes.
    - **Shared-Cooler dGPU Audit**: Because the Precision 5560 CPU and NVIDIA RTX A2000 share heatpipes, verify `nvidia-smi` shows `0 MiB` / `Disp.A: Off` / no active processes and `PCIe Link State Power Management = 2` when diagnosing idle fan noise.
@@ -161,7 +162,7 @@ Target workstation: `L-PREC5560-00DM` (Dell Precision 5560, Win 11 Pro, `Realtek
    - **macOS Client:** Use Microsoft **Windows App** (`<WORKSTATION_IP>`, user `<USER>`). RDP creates a virtual display automatically (no dummy plug needed); Parsec/Sunshine/RustDesk require a software VDD or USB-C EDID dummy plug once monitors are removed.
    - **Windows Hello-only (`DevicePasswordLessBuildVersion = 2`):** Test RDP password sign-in before disconnecting displays.
    - **VPN:** Verify OpenVPN remains split-tunneled so `192.168.1.x` LAN traffic is not captured.
-   - **BIOS (manual):** Keep battery mode on **Primarily AC Use** (or 50–80% cap) and enable **Wake on AC**.
+   - **BIOS (verified via `root\dcim\sysman\biosattributes` WMI, 2026-12-27; pre-change snapshot `configs/system_backup/bios_snapshot_2026-12-27_pre_headless_perf.json`):** `PrimaryBattChargeCfg = PrimAcUse`, `ThermalManagement = Optimized`, `WakeOnDock = Enabled`, `WakeOnAc = Enabled`, `WakeOnLan = LanOnly`, `TelemetryAccessLvl = Disabled`, `DellCoreService = Disabled`, `PowerOnLidOpen = Disabled`; unattended boot (`WarningsAndErr = ContWrnErr`, `DockWarningsEnMsg = Disabled`, `PowerWarn = Disabled`); unused firmware hardware off (`Camera`, `FingerprintReader`, `WirelessLan`, `BluetoothDevice`, `Touchscreen`, `Microphone`, `InternalSpeaker`, `KeyboardIllumination` = `Disabled`); recovery bloat off (`SupportAssistOSRecovery`, `BIOSConnect`, `FOTA` = `Disabled`, `AutoOSRecoveryThreshold = OFF`).
 5. **RDP Typing Lag / Pre-Reboot dGPU Verification**:
    - Before attributing RDP typing lag to `bEnumerateHWBeforeSW = 0` or the quiet-fan CPU cap, run live checks (do not rely on registry values alone):
      - Confirm LAN RTT with `Test-Connection <CLIENT_IP> -Count 3` (expect `0 ms` on wired 2.5GbE).
@@ -170,4 +171,29 @@ Target workstation: `L-PREC5560-00DM` (Dell Precision 5560, Win 11 Pro, `Realtek
 6. **Headless Backup Access, dGPU Container & Updater Hygiene (2026-12-27)**:
    - **OpenSSH Server (`sshd`)**: `OpenSSH.Server~~~~0.0.1.0` installed (`Automatic / Running`, port `22`), `OpenSSH-Server-In-TCP` scoped strictly to **`Private`** LAN as a CLI fallback if RDP/DWM hangs.
    - **Measured dGPU drop**: Stopping `NVDisplay.ContainerLocalSystem` immediately dropped idle RTX A2000 draw from `100 MiB / 10.51 W` to `0 MiB / 7.76 W` without affecting `nvlddmkm` CUDA/gaming.
-   - **Disabled redundant updater/nag tasks**: `\Apple\AppleSoftwareUpdate`, `\PDFXChangeAutoUpdate`, `\MicrosoftEdgeUpdateTaskMachineCore`, `\MicrosoftEdgeUpdateTaskMachineUA`, `\Mozilla\Zen Default Browser Agent F0DC299D809B9700`. (Kept `Patch My PC` and browser security updaters active.)
+   - **Disabled redundant updater/nag tasks**: `\Apple\AppleSoftwareUpdate`, `\PDFXChangeAutoUpdate`, `\MicrosoftEdgeUpdateTaskMachineCore`, `\MicrosoftEdgeUpdateTaskMachineUA`, `\Mozilla\Zen Default Browser Agent F0DC299D809B9700`, `\IUM-F1E24CA0-B63E-4F13-A9E3-4ADE3BFF3473` (legacy Intel Update Manager), `\CCleanerSkipUAC - <USER>`, and `\SoftLanding\...\ActionCenterRefreshForExpirationTask-*`. (Kept `Patch My PC` and browser security updaters active.)
+   - **Headless Service & Autostart Pass (2026-12-27, guarded in `guard_workstation_state.ps1` §11)**:
+     - Set to `Manual` / `Stopped` (15): `SessionSvc`, `WbioSrvc`, `StiSvc`, `TISmartAmpService`, `cplspcon`, `IntelAudioService`, `NVWMI`, `WSAIFabricSvc`, `whesvc`, `WMIRegistrationService`, `jhi_service`, `igfxCUIService2.0.0.0`, `TrkWks`, `GameInputRedistService`, and `IntelGraphicsSoftwareService` (registry `Start = 3`, effective on next boot/SCM reload).
+     - Disabled 7 MS telemetry/CEIP/Feedback tasks (guarded in `guard_workstation_state.ps1` §6): `Consolidator`, `UsbCeip`, `MareBackup`, `Microsoft Compatibility Appraiser Exp`, `StartupAppTask`, `DmClient`, `DmClientOnScenarioDownload` (kept `SdbinstMergeDbTask` enabled).
+     - Removed from `HKCU:\Run`: `com.squirrel.slack.slack` (backed up to `%LOCALAPPDATA%\WorkstationTuning\Startup_Backup\run_removed_2026-12-27.json`).
+     - **Explicitly kept active/untouched**: `OpenVPNService`, `OpenVPNServiceInteractive`, `OpenVPN-GUI` (OpenVPN actively used), `WSLService`, `WslInstaller` (WSL2 dev work), `WSearch`, `SysMain`, `CoworkVMService`.
+
+---
+
+## 16. Native Dell BIOS WMI Management (No `DellBIOSProvider` Required)
+
+On this workstation, `Install-Module DellBIOSProvider` fails in Windows PowerShell 5.1 because `$env:PSModulePath` resolves PowerShell 7's `Install-Module` (`Get-PackageProvider` not found). Use Dell's native WMI namespace (`root\dcim\sysman\biosattributes`) directly instead—zero install, works over RDP/SSH.
+
+- **Read attributes**: `Get-CimInstance -Namespace root\dcim\sysman\biosattributes -ClassName EnumerationAttribute` (and `IntegerAttribute`).
+- **Write attribute** (`SecHandle` is `[byte[]]@(0)`, **not** `SecHnd`):
+```powershell
+$iface = Get-CimInstance -Namespace root\dcim\sysman\biosattributes -ClassName BIOSAttributeInterface
+Invoke-CimMethod -InputObject $iface -MethodName SetAttribute -Arguments @{
+    SecType        = [uint32]0
+    SecHndCount    = [uint32]0
+    SecHandle      = [byte[]]@(0)
+    AttributeName  = 'WakeOnAc'
+    AttributeValue = 'Enabled'
+}
+```
+Verify `Status = 0` and read back the updated `EnumerationAttribute.CurrentValue`.
