@@ -12,6 +12,8 @@ import os
 import re
 import subprocess
 import sys
+import time
+from datetime import UTC, datetime
 from pathlib import Path
 
 UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
@@ -19,6 +21,8 @@ AGENTS_BUDGET_BYTES = 8192
 SKILL_WARN_BYTES = 3072
 SCRATCH_WARN_MB = 500.0
 WORKSPACE_SCRATCH_WARN_MB = 200.0
+GSUITE_TOKEN_WARN_HOURS = 24.0
+GSUITE_TESTING_TTL_SECONDS = 7 * 86400
 ROOT_STRAGGLER_EXTS = {".bmp", ".png", ".sav", ".log", ".tmp"}
 DEFENDER_FLAG_SUBSTRINGS = (
     "\\startup",
@@ -27,6 +31,45 @@ DEFENDER_FLAG_SUBSTRINGS = (
     "amtlib.dll",
     "sppextcomobjhook.dll",
 )
+
+
+def _check_gsuite_oauth_token(home: Path) -> dict:
+    """Inspect local Google Workspace MCP OAuth token age with zero API calls."""
+    tokens_path = home / ".config" / "google-workspace-mcp" / "tokens.json"
+    if not tokens_path.is_file():
+        return {"status": "missing", "hours_remaining": None, "expires_at": None}
+    try:
+        data = json.loads(tokens_path.read_text(encoding="utf-8"))
+        mtime = tokens_path.stat().st_mtime
+    except (OSError, ValueError):
+        return {"status": "invalid", "hours_remaining": None, "expires_at": None}
+
+    if not data.get("refresh_token"):
+        return {"status": "invalid", "hours_remaining": None, "expires_at": None}
+
+    expires_epoch: float | None = None
+    rt_ttl = data.get("refresh_token_expires_in")
+    if isinstance(rt_ttl, (int, float)) and rt_ttl > 0:
+        expires_epoch = mtime + float(rt_ttl)
+    elif isinstance(data.get("created_at"), str):
+        try:
+            created = datetime.fromisoformat(data["created_at"])
+            expires_epoch = created.timestamp() + GSUITE_TESTING_TTL_SECONDS
+        except ValueError:
+            expires_epoch = None
+
+    if expires_epoch is None:
+        return {"status": "unknown", "hours_remaining": None, "expires_at": None}
+
+    hours_rem = round((expires_epoch - time.time()) / 3600.0, 1)
+    expires_iso = datetime.fromtimestamp(expires_epoch, tz=UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if hours_rem <= 0:
+        status = "expired"
+    elif hours_rem <= GSUITE_TOKEN_WARN_HOURS:
+        status = "warn"
+    else:
+        status = "ok"
+    return {"status": status, "hours_remaining": hours_rem, "expires_at": expires_iso}
 
 
 def _dir_size_bytes(path: Path) -> int:
@@ -149,6 +192,7 @@ def collect_report(repo_root: Path) -> dict:
         "root_stragglers": root_stragglers,
         "git_dirty_count": git_dirty,
         "flagged_defender_exclusions": flagged_exclusions,
+        "google_workspace_oauth": _check_gsuite_oauth_token(home),
     }
 
 
@@ -184,6 +228,18 @@ def main() -> int:
     print(f"Root stragglers      : {stragglers}")
     flagged = ", ".join(report["flagged_defender_exclusions"]) or "none"
     print(f"Defender drift flags : {flagged}")
+    gw = report["google_workspace_oauth"]
+    gw_status = gw["status"].upper()
+    gw_hrs = gw["hours_remaining"]
+    if gw["status"] == "expired" and gw_hrs is not None:
+        gw_detail = f"EXPIRED ({abs(gw_hrs)}h ago; run 'npx @dguido/google-workspace-mcp auth')"
+    elif gw["status"] == "warn" and gw_hrs is not None:
+        gw_detail = f"WARN ({gw_hrs}h left until 7d expiry; run 'npx @dguido/google-workspace-mcp auth')"
+    elif gw["status"] == "ok" and gw_hrs is not None:
+        gw_detail = f"OK ({round(gw_hrs / 24.0, 1)}d left until 7d expiry)"
+    else:
+        gw_detail = gw_status
+    print(f"Google Workspace auth: {gw_detail}")
     print(f"Git dirty entries    : {report['git_dirty_count']}")
     return 0 if report["hooks_ruff_ok"] else 1
 

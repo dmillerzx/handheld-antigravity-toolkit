@@ -165,7 +165,7 @@ When automating import/export operations that launch the Android Storage Access 
 When authoring or executing ADB UI automation scripts:
 
 1. **Resolve Full Component Name**:
-   Never assume shorthand dot notation (`am start -n <pkg>/.<Activity>`) succeeds when `applicationId` differs from the compiled Java class (e.g. preview, dev, or custom flavor builds). Query the exact registered activity name via:
+   Never assume shorthand dot notation (`am start -n <pkg>/.<Activity>`) succeeds when `applicationId` differs from the compiled Java class (e.g. preview, dev, or custom flavor builds). Note that `adb shell am start` returns exit code `0` even when Android prints `Error type 3: Activity class ... does not exist` — always verify PID / `mFocusedApp` instead of trusting `$LASTEXITCODE`. Query the exact registered activity name via:
    ```bash
    adb shell "dumpsys package <package_name> | grep -E 'ActivityResolverTable|filter' -A 2"
    ```
@@ -269,6 +269,7 @@ Static `screencap` checks miss transient graphical issues such as FMV corruption
 3. **PowerShell 5.1 SHA-256 & `apksigner` Paths:**
    - If `Get-FileHash` is unavailable in the PowerShell 5.1 session, verify release APK digests with `certutil -hashfile <apk_path> SHA256`.
    - Check `C:\Android\Sdk\build-tools` (not only `$env:LOCALAPPDATA\Android\Sdk\build-tools`) when locating `apksigner.bat` to inspect APK signing certificates.
+   - Set `$env:JAVA_HOME = 'C:\Program Files\Microsoft\jdk-17.0.21.102-hotspot'` before invoking `apksigner.bat` (the default shell `JAVA_HOME` points to a stale JDK path), and avoid piping `apksigner verify` into `Select-Object -First` when checking `$?`/`$LASTEXITCODE` (early pipe close flips exit status).
 
 ---
 
