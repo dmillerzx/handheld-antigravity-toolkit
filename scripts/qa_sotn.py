@@ -16,6 +16,7 @@ Performs:
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -27,7 +28,8 @@ sys.path.insert(0, str(WORKSPACE))
 
 from scripts.android_ui import AndroidUIAutomator
 
-ADB = WORKSPACE / "platform-tools" / "adb.exe"
+_LOCAL_ADB = WORKSPACE / "platform-tools" / ("adb.exe" if sys.platform == "win32" else "adb")
+ADB = str(_LOCAL_ADB) if _LOCAL_ADB.exists() else (shutil.which("adb") or "adb")
 SERIAL = os.environ.get("RP5_SERIAL", "<SERIAL>")
 PACKAGE = "com.blacklabelhq.sotn"
 STAGING_DIR = WORKSPACE / "staging" / "sotn_ultimate" / "Castlevania Symphony of the Night (Ultimate v1.4)"

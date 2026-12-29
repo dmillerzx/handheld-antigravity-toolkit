@@ -10,13 +10,12 @@ Provisions Chris White's CannonBall arcade OutRun engine for RetroArch:
 5. Creates launcher entry in ROMs/ports/CannonBall - OutRun.game
 """
 
-import os
-import sys
-import ssl
 import shutil
-import zipfile
-import urllib.request
+import ssl
 import subprocess
+import sys
+import urllib.request
+import zipfile
 from pathlib import Path
 
 WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
@@ -36,7 +35,8 @@ def deploy_cannonball(serial: str = None) -> bool:
     temp_dir = WORKSPACE_ROOT / "scratch" / "_cannonball_temp"
     temp_dir.mkdir(parents=True, exist_ok=True)
     
-    adb_bin = str(WORKSPACE_ROOT / "platform-tools" / "adb.exe")
+    local_adb = WORKSPACE_ROOT / "platform-tools" / ("adb.exe" if sys.platform == "win32" else "adb")
+    adb_bin = str(local_adb) if local_adb.exists() else (shutil.which("adb") or "adb")
     adb_cmd = [adb_bin]
     if serial:
         adb_cmd.extend(["-s", serial])

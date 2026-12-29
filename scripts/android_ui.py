@@ -13,11 +13,20 @@ Eliminates visual coordinate guesswork and trial-and-error tapping by:
 import argparse
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
 import xml.etree.ElementTree as ET
-from typing import Dict, List, Optional, Tuple
+from pathlib import Path
+
+
+def _default_adb() -> str:
+    adb_name = "adb.exe" if sys.platform == "win32" else "adb"
+    local = Path(__file__).resolve().parent.parent / "platform-tools" / adb_name
+    if local.exists():
+        return str(local)
+    return shutil.which("adb") or adb_name
 
 
 class UIElement:
@@ -36,7 +45,7 @@ class UIElement:
         self.height = self.y2 - self.y1
 
     @staticmethod
-    def _parse_bounds(bounds: str) -> Tuple[int, int, int, int]:
+    def _parse_bounds(bounds: str) -> tuple[int, int, int, int]:
         m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", bounds)
         if m:
             return int(m.group(1)), int(m.group(2)), int(m.group(3)), int(m.group(4))
@@ -48,20 +57,24 @@ class UIElement:
 
 
 class AndroidUIAutomator:
-    def __init__(self, adb_path: str = "platform-tools/adb.exe", serial: Optional[str] = None):
-        self.adb_path = adb_path if os.path.isabs(adb_path) else os.path.abspath(adb_path)
+    def __init__(self, adb_path: str | None = None, serial: str | None = None):
+        raw = adb_path or _default_adb()
+        if os.path.sep in raw or (os.path.altsep and os.path.altsep in raw):
+            self.adb_path = raw if os.path.isabs(raw) else os.path.abspath(raw)
+        else:
+            self.adb_path = shutil.which(raw) or raw
         self.serial = serial
         if not self.serial:
             self.serial = self._detect_device()
 
-    def _adb_cmd(self, args: List[str]) -> List[str]:
+    def _adb_cmd(self, args: list[str]) -> list[str]:
         cmd = [self.adb_path]
         if self.serial:
             cmd.extend(["-s", self.serial])
         cmd.extend(args)
         return cmd
 
-    def run_cmd(self, args: List[str], check: bool = True, timeout: float = 15.0) -> subprocess.CompletedProcess:
+    def run_cmd(self, args: list[str], check: bool = True, timeout: float = 15.0) -> subprocess.CompletedProcess:
         cmd = self._adb_cmd(args)
         try:
             return subprocess.run(
@@ -75,7 +88,7 @@ class AndroidUIAutomator:
         except subprocess.TimeoutExpired:
             return subprocess.CompletedProcess(cmd, returncode=124, stdout="", stderr="Timeout")
 
-    def _detect_device(self) -> Optional[str]:
+    def _detect_device(self) -> str | None:
         res = subprocess.run([self.adb_path, "devices"], capture_output=True, text=True)
         lines = [line.strip() for line in res.stdout.strip().splitlines()[1:] if line.strip()]
         for line in lines:
@@ -84,7 +97,7 @@ class AndroidUIAutomator:
                 return parts[0]
         return None
 
-    def dump_hierarchy(self) -> Optional[ET.Element]:
+    def dump_hierarchy(self) -> ET.Element | None:
         """Dumps current window hierarchy via uiautomator and returns XML root."""
         # Dump to temporary file on device and pull stdout
         res = self.run_cmd(["shell", "uiautomator dump /sdcard/uidump.xml"], check=False)
@@ -119,13 +132,13 @@ class AndroidUIAutomator:
 
     def find_all(
         self,
-        text: Optional[str] = None,
-        text_contains: Optional[str] = None,
-        resource_id: Optional[str] = None,
-        content_desc: Optional[str] = None,
-        class_name: Optional[str] = None,
-        package: Optional[str] = None,
-    ) -> List[UIElement]:
+        text: str | None = None,
+        text_contains: str | None = None,
+        resource_id: str | None = None,
+        content_desc: str | None = None,
+        class_name: str | None = None,
+        package: str | None = None,
+    ) -> list[UIElement]:
         root = self.dump_hierarchy()
         if root is None:
             return []
@@ -151,7 +164,7 @@ class AndroidUIAutomator:
             matches.append(elem)
         return matches
 
-    def find_first(self, **kwargs) -> Optional[UIElement]:
+    def find_first(self, **kwargs) -> UIElement | None:
         elems = self.find_all(**kwargs)
         return elems[0] if elems else None
 
@@ -175,10 +188,10 @@ class AndroidUIAutomator:
 
     def wait_and_click(
         self,
-        text: Optional[str] = None,
-        text_contains: Optional[str] = None,
-        resource_id: Optional[str] = None,
-        content_desc: Optional[str] = None,
+        text: str | None = None,
+        text_contains: str | None = None,
+        resource_id: str | None = None,
+        content_desc: str | None = None,
         timeout: float = 10.0,
         poll_interval: float = 0.8,
     ) -> bool:
@@ -253,7 +266,7 @@ def main():
         sys.stdout.reconfigure(encoding='utf-8', errors='replace')
     parser = argparse.ArgumentParser(description="Deterministic Android UI Automator")
     parser.add_argument("--serial", "-s", help="Target device serial")
-    parser.add_argument("--adb", default="platform-tools/adb.exe", help="ADB binary path")
+    parser.add_argument("--adb", default=None, help="ADB binary path (defaults to platform-tools/adb or PATH)")
     parser.add_argument("--tap", nargs=2, type=int, metavar=("X", "Y"), help="Tap absolute screen coordinates (X Y)")
     parser.add_argument("--tap-and-dump", nargs=2, type=int, metavar=("X", "Y"), help="Tap coordinates, wait, and dump hierarchy")
     parser.add_argument("--dump", action="store_true", help="Dump all interactive UI elements in current hierarchy")

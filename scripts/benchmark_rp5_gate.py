@@ -14,6 +14,7 @@ import argparse
 import math
 import os
 import re
+import shutil
 import statistics
 import subprocess
 import sys
@@ -22,12 +23,12 @@ import time
 DEFAULT_ADB = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
     "platform-tools",
-    "adb.exe",
+    "adb.exe" if sys.platform == "win32" else "adb",
 )
 
 
 def find_adb() -> str:
-    return DEFAULT_ADB if os.path.exists(DEFAULT_ADB) else "adb"
+    return DEFAULT_ADB if os.path.exists(DEFAULT_ADB) else (shutil.which("adb") or "adb")
 
 
 def run_adb(adb: str, serial: str, args: list[str], timeout: float = 15.0) -> str:

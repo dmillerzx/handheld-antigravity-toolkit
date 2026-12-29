@@ -10,9 +10,9 @@ Two-step Dreamcast CDI to CHD converter:
 
 import os
 import re
-import sys
 import shutil
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -22,10 +22,10 @@ CDIRIP = WORKSPACE / "tools" / "cdirip" / "cdirip.exe"
 STAGING_DIR = WORKSPACE / "scratch" / "dc_staging"
 
 def get_adb_command() -> str:
-    local_adb = WORKSPACE / "platform-tools" / "adb.exe"
+    local_adb = WORKSPACE / "platform-tools" / ("adb.exe" if sys.platform == "win32" else "adb")
     if local_adb.exists():
         return str(local_adb)
-    return "adb"
+    return shutil.which("adb") or "adb"
 
 def get_device_serial(adb_cmd: str) -> str:
     res = subprocess.run([adb_cmd, "devices"], capture_output=True, text=True)

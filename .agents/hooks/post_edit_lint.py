@@ -54,13 +54,16 @@ def main() -> None:
         return
 
     if target.endswith(".py"):
-        subprocess.run(
-            ["ruff", "check", "--fix", "--quiet", target],
-            check=False,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            timeout=8,
-        )
+        try:
+            subprocess.run(
+                ["ruff", "check", "--fix", "--quiet", target],
+                check=False,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=8,
+            )
+        except (OSError, subprocess.SubprocessError):
+            pass
     elif target.endswith(".json"):
         warn = _validate_json(path)
         if warn:
