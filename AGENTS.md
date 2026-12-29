@@ -35,6 +35,7 @@ MicroSD            /storage/<SD_ID>/
 9. **Live Play-Testing on Port Updates**: Never ship an RP5/Android port update on a boot-to-title test alone. Install via `adb -s <serial> install -r`, verify active gameplay via kernel `evdev` (`/dev/input/event8`) and dialogs/overlays via `scripts/android_ui.py`, confirm zero faults/stalls in logs, then sleep the OLED.
 10. **Copy-Paste Plain Text**: For live chat/SMS/plain-text forms, wrap text in a single-line ```text``` block with no `>`, Markdown, or hard breaks (use `external-markdown-staging` for multi-line Markdown).
 11. **Human Writing (`ghost`)**: Route publishable/outgoing prose, bios, posts, and copy through `.agents/skills/ghost/SKILL.md`.
+12. **Scratch Build Root (`C:\Builds`)**: Put all heavy CMake/NDK/recomp/Gradle spike builds and disc/asset extractions under Defender-excluded `C:\Builds\<project>\` (never `%TEMP%` / `AppData\Local\Temp`, which stays scanned by `MsMpEng`), and delete each spike subfolder when done.
 
 ## 4. On-Demand Skills & Session Handoffs
 

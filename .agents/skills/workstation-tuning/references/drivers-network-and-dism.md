@@ -12,14 +12,18 @@ Real-time file monitoring (`MsMpEng.exe`) severely degrades build throughput dur
 - `%LOCALAPPDATA%\pip\cache` (Python wheel cache)
 - `%LOCALAPPDATA%\npm-cache` (NPM dependency cache)
 - `%LOCALAPPDATA%\Programs\Python` (Python runtime & site-packages)
+- `C:\Builds` (Dedicated CMake/NDK/recomp scratch build root — use instead of `%TEMP%`)
 - `%USERPROFILE%\Documents\ge` (GoldenEye recomp asset cache)
 
 ```powershell
 $devPaths = @(
+    "C:\Builds",
     "$HOME\Documents\AntigravityWorkingDir",
     "$HOME\.gradle",
     "$HOME\.android",
     "$HOME\.gemini",
+    "$HOME\.local\bin",
+    "$env:LOCALAPPDATA\uv",
     "$env:LOCALAPPDATA\pip\cache",
     "$env:LOCALAPPDATA\npm-cache",
     "$env:LOCALAPPDATA\Programs\Python",
@@ -33,6 +37,7 @@ foreach ($p in $devPaths) {
 ### Build Tool Process Exclusions & `BelowNormal` Priority (UI Responsiveness)
 To prevent parallel C++/NDK builds (`clang++.exe`, `ninja.exe`, `cmake.exe`) from starving interactive apps (Windows Terminal, Chrome, `dwm.exe`) or triggering `MsMpEng.exe` scan overhead:
 - **Defender Process Exclusions**: `Add-MpPreference -ExclusionProcess @('clang++.exe', 'ninja.exe', 'cmake.exe')`
+- **Why `C:\Builds` still matters alongside `ExclusionProcess`**: Defender skips files opened directly by `clang++.exe`, `cmake.exe`, and `ninja.exe`, but non-excluded pipeline tools (`tar`, `python`, `dotnet`, `llvm-strip`, `llvm-readelf`, `git`) still trigger `MsMpEng.exe` scans when reading/writing GBs of scratch data in `%TEMP%`.
 - **IFEO `BelowNormal` Priority**: Set `CpuPriorityClass = 5` (`DWORD`) under `HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\<exe>\PerfOptions` for `clang++.exe` and `ninja.exe`.
 - **Forbidden Broad / Stale Exclusions**: Never exclude `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup`, `Downloads`, `Temp`, or stale/hook DLL paths (`amtlib.dll`, `SppExtComObjHook.dll`).
 - **ReFS Dev Drive**: User does not currently have a dedicated drive for Dev Drive; do not propose or provision one unless explicitly asked.
@@ -168,6 +173,7 @@ Target workstation: `L-PREC5560-00DM` (Dell Precision 5560, Win 11 Pro, `Realtek
      - Confirm LAN RTT with `Test-Connection <CLIENT_IP> -Count 3` (expect `0 ms` on wired 2.5GbE).
      - Run `nvidia-smi` to verify the dGPU is actually asleep (`0 MiB`). Until a reboot after flipping `bEnumerateHWBeforeSW = 0`, existing sessions can leave `dwm.exe`, `WindowsTerminal.exe`, and shell processes pinned to the RTX A2000 at `P0` (~`16 W` / `60°C`).
    - If typing still feels sluggish *after* reboot with the dGPU idle, pin `WindowsTerminal.exe` to **Power saving (Intel UHD Graphics)** in Windows Graphics Settings before considering reverting `bEnumerateHWBeforeSW` to `1`.
+   - **Verified Post-Reboot Baseline (2026-12-29):** Even with `HwSchMode = 1`, `bEnumerateHWBeforeSW = 0`, `NVDisplay.ContainerLocalSystem = Stopped`, and `WindowsTerminal.exe` pinned to `GpuPreference=1;`, `nvidia-smi` still lists 8 Optimus `C+G` handles (`dwm.exe`, `explorer.exe`, `WindowsTerminal.exe`, `StartMenuExperienceHost.exe`, `SearchHost.exe`, `ShellExperienceHost.exe`, `TextInputHost.exe`, `Photos.exe`) at `P8` (`7.60 W`, `28 MiB`, `48°C` idle; spikes to `69°C` via shared-heatpipe bleed under 100% CPU builds). Similarly, `Get-NetAdapterPowerManagement -Name Ethernet` still reports `SelectiveSuspend=Enabled` post-reboot while `PnPCapabilities=24` and `AllowComputerToTurnOffDevice=Disabled` enforce no power-down. Treat these as normal baseline, not tuning regressions.
 6. **Headless Backup Access, dGPU Container & Updater Hygiene (2026-12-27)**:
    - **OpenSSH Server (`sshd`)**: `OpenSSH.Server~~~~0.0.1.0` installed (`Automatic / Running`, port `22`), `OpenSSH-Server-In-TCP` scoped strictly to **`Private`** LAN as a CLI fallback if RDP/DWM hangs.
    - **Measured dGPU drop**: Stopping `NVDisplay.ContainerLocalSystem` immediately dropped idle RTX A2000 draw from `100 MiB / 10.51 W` to `0 MiB / 7.76 W` without affecting `nvlddmkm` CUDA/gaming.
